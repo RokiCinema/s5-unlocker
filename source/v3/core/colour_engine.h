@@ -1,5 +1,5 @@
 /* Included by the camera core and by the offline harness with synthetic shadow RAM. */
-#include "../plugins/colour.h"
+#include "colour.h"
 typedef struct {
     style_bank_t *bank;
     const grade_t *preview;

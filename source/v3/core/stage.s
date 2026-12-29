@@ -1,9 +1,9 @@
 .section __S5U,__text,regular,pure_instructions
 .thumb
 .align 2
+    .space 0x20, 0x00
 .globl _s5u_stage
 _s5u_stage:
-    .space 0x20, 0x00
     /* Run directly on the caller's full RTOS UI task stack (Panasonic's CFS
      * FW29_SD_OPEN/SD_READ calls need >3 KiB of stack + IRQ headroom, so
      * pivoting to the 2.5 KiB scratch tail at 0x07F07000 overflows into

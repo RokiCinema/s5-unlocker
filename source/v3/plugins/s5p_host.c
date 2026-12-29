@@ -8,9 +8,12 @@ __attribute__((visibility("hidden"))) int s5u_stage_look(const s5p_cinelook_t *c
 __attribute__((visibility("hidden"))) void s5u_finish_looks(int success);
 #endif
 
-#ifdef S5U_CAMERA
+#if defined(S5U_CAMERA) && defined(__APPLE__)
 #define S5P_CODE  __attribute__((section("__S5U,__text,regular,pure_instructions")))
 #define S5P_CONST __attribute__((section("__S5U,__const")))
+#elif defined(S5U_CAMERA)
+#define S5P_CODE  __attribute__((section(".s5u.text")))
+#define S5P_CONST __attribute__((section(".s5u.rodata")))
 #else
 #define S5P_CODE
 #define S5P_CONST

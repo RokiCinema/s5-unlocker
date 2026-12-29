@@ -705,9 +705,10 @@ pre,textarea{font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhe
 const DiagnosticReport = (() => {
   const REDACT_PATTERNS = [
     [new RegExp('/' + 'Users/[^/\\s"\']+', 'g'), '[REDACTED_HOME]'],
-    [new RegExp('[A-Z]:\\\\' + 'Users\\\\[^\\\\\\s"\']+', 'gi'), '[REDACTED_HOME]'],
+    [new RegExp('/' + 'home/[^/\\s"\']+', 'g'), '[REDACTED_HOME]'],
+    [new RegExp('[A-Z]:\\\\' + 'Users\\\\[^\\\\\\r\\n"\']+', 'gi'), '[REDACTED_HOME]'],
     [/\b(SN|SERIAL)[=: ]+[A-Z0-9-]{5,}\b/gi, '$1=[REDACTED]'],
-    [/\b[0-9A-F]{12,16}\b/g, '[REDACTED_ID]']
+    [/\b[0-9a-f]{12,32}\b/gi, '[REDACTED_ID]']
   ];
 
   function redactText(text) {
@@ -1800,7 +1801,7 @@ if (typeof document !== 'undefined') {
         }
       }
       el('privacyNote').textContent = redact.checked
-        ? 'Send the .txt file to support. It includes the summary and full scan data with sensitive identifiers hidden.'
+        ? 'Attach the .txt file to a GitHub issue. Common paths and hex IDs are redacted, but review the file before posting.'
         : 'Saved files include identifiers. Review them before sharing. The GitHub copy is always redacted.';
     }
 

@@ -1,9 +1,9 @@
 .section __S5U,__text,regular,pure_instructions
 .thumb
 .align 2
+    .space 0x40, 0x00
 .globl _s5u_stage2
 _s5u_stage2:
-    .space 0x40, 0x00
     /* Stage-2 entry at 0x07EE8040 (Thumb 0x07EE8041) right after 64 B S5U1 header.
      * Runs on caller's full RTOS UI task stack (S5ST canary already planted by Stage-1). */
     push {r4, lr}

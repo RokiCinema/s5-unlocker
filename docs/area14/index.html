@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AREA 14 · S5 Unlocker</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="identity"><canvas id="alien" width="17" height="14" aria-hidden="true"></canvas><span id="brand">AREA 14</span></div>
+    <small>DC-S5 / 3.1.1</small>
+    <a class="plain nav-home" href="../index.html#area14" title="Return to S5 Unlocker">← S5 Unlocker</a>
+    <div class="spacer"></div>
+    <span id="status"></span>
+    <button id="connect"><kbd>F1</kbd><span id="connectionAction">Connect</span></button>
+    <button id="open" title="Open an editable .area14 look or compiled camera .BIN"><kbd>F2</kbd>Open</button>
+    <button id="cameraBin" title="Export Camera BIN · compiled look only, no editable controls">Camera BIN</button>
+    <button id="export" hidden title="Export editable AREA 14 look with controls">Export</button>
+    <button id="save" title="Export editable AREA 14 look with controls" class="accent"><kbd>F3</kbd><span id="saveLabel">Export</span></button>
+    <input type="file" id="file" accept=".area14,.BIN,.bin" hidden>
+  </header>
+  <div id="editorSurface">
+    <nav>
+      <select id="style" title="Offline export target. Live preview follows the camera’s Photo Style." aria-label="Photo Style"></select>
+      <small id="colourMode" title="New looks follow native colour. Stock starts a new automatic look."></small>
+      <span id="current"></span>
+      <div class="spacer"></div>
+      <label class="nr-toggle" title="Disable 3D/2D Noise Reduction and Sharpening for this Photo Style">
+        <input type="checkbox" id="nrOff">0% NR/Sharp
+      </label>
+      <button class="plain" id="clearStock" title="Start from stock. Saved looks on the card stay unchanged.">Stock</button>
+      <button class="plain" id="undo" title="Undo (⌘Z)" aria-label="Undo">Undo</button>
+      <button class="plain" id="redo" title="Redo (⇧⌘Z)" aria-label="Redo">Redo</button>
+      <button id="original" aria-pressed="false" title="Compare with the starting look (space)">Original</button>
+    </nav>
+
+    <span id="msg" role="status"></span>
+    <div id="desk"></div>
+
+    <footer><b id="fileName"></b><span class="spacer"></span><span><b>Space</b> Original</span><span><b>Double-click</b> Reset</span></footer>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

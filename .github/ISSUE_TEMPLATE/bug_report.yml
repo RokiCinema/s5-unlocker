@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a problem with S5 Unlocker, Web AREA 14, Diagnostics, or the camera runtime.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For third-party plugins, please report issues in that plugin's own repository first.
+        Before uploading a Diagnostics JSON file, review it to confirm serial numbers and local paths are redacted.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Web installer (docs/index.html)
+        - Camera runtime (S5U.BIN / S5UCORE.BIN / stock plugins)
+        - Web AREA 14 colour editor (docs/area14/)
+        - Diagnostics (docs/diagnostics.html)
+        - SDK / build tooling
+        - S5 Labs (experimental)
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Camera model and firmware
+      placeholder: "e.g. Lumix DC-S5 (or DC-S5D), Firmware 2.9"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, browser, and S5 Unlocker version
+      placeholder: "e.g. Windows 11, Chrome 134, S5 Unlocker 3.1.1 (Always On)"
+    validations:
+      required: true
+  - type: input
+    id: plugins
+    attributes:
+      label: Active SD plugins (if any)
+      placeholder: "e.g. AREA14, ARIA, FALSECLR, GYROFLOW, SYNCHRO (or none)"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Smallest reproducible sequence and what you expected vs. what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostics or build log (optional)
+      description: Paste redacted output from docs/diagnostics.html or your build error. Do not include camera serial numbers or personal paths.

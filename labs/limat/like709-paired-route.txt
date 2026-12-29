@@ -1,0 +1,17 @@
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+initial input=0 built=0 active=0 compact=1 request=1 RAM/HW=4/4 enable=0010/0010 c2=0000/0000
+paired check   RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+control override=12 compact=1 request=1 RAM/HW=4/12 active=0 ctrl=0010 c2=0/0
+control override=12 compact=1 request=1 RAM/HW=4/12 active=0 ctrl=0010 c2=0/0
+route only override=8 compact=1 request=1 RAM/HW=4/8 active=0 ctrl=0010 c2=0/0
+route only override=8 compact=1 request=1 RAM/HW=4/8 active=0 ctrl=0010 c2=0/0
+route only override=8 compact=1 request=1 RAM/HW=4/8 active=0 ctrl=0010 c2=0/0
+route only override=8 compact=1 request=1 RAM/HW=4/8 active=0 ctrl=0010 c2=0/0
+reversed override=12 compact=1 request=1 RAM/HW=4/12 active=0 ctrl=0010 c2=0/0
+reversed override=12 compact=1 request=1 RAM/HW=4/12 active=0 ctrl=0010 c2=0/0
+restore input=0 built=0 active=0 compact=1 request=1 RAM/HW=4/4 enable=0010/0010 c2=0000/0000
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+restore input=0 built=0 active=0 compact=1 request=1 RAM/HW=4/4 enable=0010/0010 c2=0000/0000
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+Paired register test passed, restored twice. Pixel effect unverified.

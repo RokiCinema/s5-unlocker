@@ -1,91 +1,151 @@
 ![S5 Unlocker v3.1](s5_unlocker_v31_hero_aaf6400b.png)
 
-**[Leave a tip ↗](https://buy.stripe.com/5kQ7sMebI3HNfgSfFxgjC00)** · **[Open in Chrome (v3.1.1)](https://rileydeacon.github.io/s5-unlocker/)** · **[Plugins & SDK](https://rileydeacon.github.io/s5-unlocker/#customize)** · **[Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/#help)**
+**[Open S5 Unlocker](https://rileydeacon.github.io/s5-unlocker/)** · [Get help](https://rileydeacon.github.io/s5-unlocker/#help) · **[Leave a tip ↗](https://buy.stripe.com/5kQ7sMebI3HNfgSfFxgjC00)**
 
-**S5 Unlocker** is a free, open-source WebUSB tool that unlocks hidden modes and features on the **original Panasonic Lumix DC-S5 and DC-S5D (Firmware 2.9)**.
+S5 Unlocker is a free, open-source browser tool for the **Panasonic Lumix DC-S5 and DC-S5D running firmware 2.9**. It adds 6K and 3K Open Gate, full-width CinemaScope and other recording modes. It also removes the 30-minute recording limit. Thermal protection still applies.
 
-Key features include **6K Open Gate**, **3K Open Gate (24p / 25p / 48p / 50p / 60p)**, **Full-Width CinemaScope**, **0% NR & Sharpening**, **1.65x & 1.25x Anamorphic De-Squeeze**, **400M ALL-I**, and **unlimited recording**.
+[Getting started](#getting-started) · [Upgrading](#upgrading) · [Recording modes](#recording-modes) · [Camera plugins](#camera-plugins) · [Shooting tips](#shooting-tips)
 
-> *S5 Unlocker is an unofficial open-source tool, not affiliated with, sponsored, or endorsed by Panasonic. It supports only the original Lumix DC-S5 and DC-S5D on Firmware 2.9 and is provided as-is under the [MIT License](LICENSE) — use at your own risk.*
+## Getting started
 
-## How it Connects
-S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows, Linux or Android device. For offline use, [download the 3.1.1 ZIP](https://rileydeacon.github.io/s5-unlocker/S5-Unlocker-3.1.1.zip), extract it and open `index.html` in Chrome.
+1. [Open S5 Unlocker](https://rileydeacon.github.io/s5-unlocker/) in Chrome or Edge on Mac, Windows, Linux or Android.
+   - **Windows:** Requires a one-time WinUSB driver via Zadig for the Service Mode device **only** (`USB ID 04DA 2370`). See [Using a Windows PC](https://rileydeacon.github.io/s5-unlocker/#faq-windows-zadig).
+   - **Linux:** Requires a one-time `udev` permission rule for `04da:2370`. See [Using Linux](https://rileydeacon.github.io/s5-unlocker/#faq-linux-udev).
+2. Follow the guide to start the camera in Service Mode and connect it with a USB-C data cable.
+3. Choose how long you want the unlock to last, then select your recording modes.
 
-**3.1.1 card update.** Already on 3.1 with Always On and SD support? Back up your card. Replace only S5UCORE.BIN and ARIA.S5P inside S5PLUG. Keep the folder, settings and saved looks. No camera reinstall is needed. If you already have E15, the camera files are identical.
-
-**Upgrading from 3.0?** Choose **Update or change setup** and select every mode you want to keep. This installs the 3K Open Gate 24p MF Assist fix. Back up your card, then follow the [3.1.1 plugin setup guide](https://rileydeacon.github.io/s5-unlocker/downloads/) for the new pack and four camera settings.
-
-## Install Modes
-**Temporary Mode** works only in temporary RAM and will disappear upon battery removal, battery depletion or after long periods of time powered off.
-
-**Always On Mode** installs a small helper in empty flash memory so your modes automatically re-apply after a cold boot. You can remove it using S5 Unlocker at any time.
-
-## Feature List
-
-| Feature | Details |
+| Choose | What happens |
 | --- | --- |
-| **6K Open Gate**<br>*Full Sensor 3:2, 10-bit 4:2:0 HEVC* | Record in full 6K resolution or downsample in-camera before HEVC compression to 4.6K, 4.2K, 3.84K or 2.88K. Record at 23.98p, 24.00p or 25.00p with selectable HEVC bitrates of 200M, 150M, 100M or 72M. |
-| **3K Open Gate @ 24p–60p**<br>*Full Sensor 3:2, 10-bit 4:2:0 HEVC* | Record the full sensor via 2x2 pixel binning (~2x faster rolling shutter) at 24.00p, 48.00p & 59.94p (NTSC) or 25.00p & 50.00p (PAL) with selectable bitrates (200M, 150M, 100M or 72M). |
-| **Unlimited Recording Time in All Modes** | Removes Panasonic's fixed 30-minute recording timer across every mode (thermal protection still applies). |
-| **0% Noise Reduction & Sharpening**<br>*V-Log + Global 3D NR* | Turn off hidden V-Log noise reduction & sharpening (at `0` = completely off; raise to `+0.5..+10` anytime for stock) and hardware 3D temporal NR globally for a more organic, film-like texture. |
-| **6K CinemaScope**<br>*Full Width 2.4:1, 10-bit 4:2:0 HEVC* | Record in widescreen (6K, 4K, 3.8K or 2.88K) and downsample in-camera before HEVC compression at 23.98p, 24.00p or 25.00p with selectable bitrates and native 2.4:1 live-view letterboxing. |
-| **4K CinemaScope High-FPS**<br>*Full Width 2.4:1, 10-bit 4:2:0 HEVC* | Record in high-FPS widescreen at 48.00p (NTSC, 4096×1664) or 50.00p (PAL, 3840×1664) with selectable bitrates and native 2.4:1 live-view letterboxing. |
-| **1.65x & 1.25x Anamorphic De-Squeeze**<br>*In-Camera Live View Display* | Unlocks Panasonic's built-in **1.65x** and **1.25x** anamorphic display de-squeeze options alongside the stock ratios (enabled automatically). |
-| **10-bit 4:2:2 1080p S&Q Slow-Motion**<br>*NTSC Only* | Upgrades all 1080p 23.98p S&Q modes to 10-bit 4:2:2.<br>*Note: the menu badge will still show 8-bit 4:2:0.* |
-| **ALL-I Recording**<br>*NTSC Only* | Record All-Intra C4K, 4K UHD, 4K 4:3 Anamorphic (400M) and 1080p (200M) at 24.00p, 23.98p, 29.97p and 59.94p. 400M options require V60/V90 cards for sustained recording. |
-| **Additional Features** | • True 24.00p C4K, 4K UHD & 4K Anamorphic 4:3 (150M 10-bit 4:2:2, NTSC)<br>• Super35 4K UHD 48.00p (APS-C, 200M/150M/100M/72M 10-bit 4:2:0 HEVC)<br>• Force HDMI Output to 1080p |
+| **Temporary** | Try the modes without writing to flash. Removing the battery clears the unlock. |
+| **Always On** | Installs a small helper in flash so the unlock survives battery changes and automatically includes SD plugin support. You can remove Always On with the web tool. |
 
-> *Note that in PAL, CinemaScope 50p uses the `4K 50p` slot and CinemaScope 25p uses the `5.9K 25p` slot in the Rec Quality menu.*
+S5 Unlocker is an independent community project. Panasonic does not endorse or support it. Use it at your own risk.
 
-## S5 plugins and open SDK
+**Working offline?** [Download S5 Unlocker 3.1.1](https://rileydeacon.github.io/s5-unlocker/S5-Unlocker-3.1.1.zip), unzip it and open `index.html` in desktop Chrome or Edge.
 
-After each cold boot, including a battery swap, open Menu → Video → Rec Quality once with the plugin card inserted. Return to standby. You can leave the recording mode unchanged. If LCD View Assist only switches between Vlog_709 and plain log, start the plugins this way first. Leave HDMI View Assist as it is.
+## Upgrading
 
-Use Always On with SD support. Keep the core and all five plugins from the [3.1.1 pack](https://rileydeacon.github.io/s5-unlocker/downloads/S5-Plugin-Pack.zip) together.
+Back up your SD card first. You can upgrade to the latest **3.1.1** release without downloading an older installer.
 
-* **Synchro Scan** lets you trim shutter frequency in 0.1 Hz steps. Use ANGLE/ISO, set Fn2 to **Off (Disable Press and Hold)**, then hold Fn2 and turn the top rear dial in standby. Wait for the Hz badge after switching modes.
-* **Gyroflow** logs motion alongside your clips. For Gyroflow, turn off in-body stabilization (IBIS), lens stabilization and electronic stabilization before recording. The motion log omits those corrections. If the matching `.gcsv` is missing, check `S5PLUG` for `GYRO_####.gcsv`. Check timing and coverage on long takes.
-* **ARIA Log** uses My Photo Style 1. Reset that slot, set its base to V-Log and press DISP / Save. Regular V-Log remains available.
-* **False Colour** cycles the LCD through monitoring, a false colour exposure guide and plain log. Load `ARIA_FC.VLT` for ARIA or `VLOG_FC.VLT` for V-Log into SET4. Select Vlog_709 or SET1–3 for monitoring.
-* **AREA 14** loads saved looks in camera. The camera plugin and protocol are free under the MIT license. The optional [desktop editor](https://rileydeacon.github.io/s5-unlocker/#area14) includes Print 709 and a lifetime offline license for Apple Silicon Macs and Windows x64 (unsigned Beta).
+- **3.1 or early 3.1.1 with Always On** — [Download the latest plugin pack](https://rileydeacon.github.io/s5-unlocker/downloads/S5-Plugin-Pack.zip). Replace `S5UCORE.BIN` and `ARIA.S5P` in the card’s `S5PLUG` folder (early 3.1.1 cards only need the updated `S5UCORE.BIN` for the AREA 14 highlight fix). Keep your settings and saved looks. There’s no need to reinstall on the camera.
+- **3.0 or earlier Always On** — Select a factory recording mode, wait for card activity to stop, switch off, unplug USB-C, remove both SD cards and remove the battery for 5 seconds. Reinsert the battery, leave both slots empty and start in Service Mode. Then open the [current web tool](https://rileydeacon.github.io/s5-unlocker/). When it shows **Always On is installed**, choose **Update or change setup** and select every mode you want to keep. You don’t need to uninstall first. If you use plugins, follow the [SD card setup guide](https://rileydeacon.github.io/s5-unlocker/downloads/).
+- **Temporary installations** — Follow the [setup steps](#getting-started) again with the current web tool.
 
-### Build the camera plugins
+If the tool reports unknown software or an incomplete save, stop and [get help](https://rileydeacon.github.io/s5-unlocker/#help).
 
-Read the [3.1 SDK guide](sdk/SDK_3_1.md) and [plugin examples](source/v3/plugins/). The [ABI header](sdk/s5p_abi.h) includes extensions through 1.3. The matched AREA 14 preview protocol is 0x0109.
+<details>
+<summary><strong>Download an older installer</strong></summary>
 
-From the repository root on macOS with Xcode Command Line Tools, run `python3 -B source/build.py`. To pack a single plugin, specify its output path explicitly.
+Select a version to download its HTML file, then open the file in **desktop Chrome or Edge** (local HTML files cannot use WebUSB on Android). Historical installers are preserved as originally published and may lack fixes, lack camera support, or contain obsolete links and support instructions. The downloads don’t include SD plugins.
+
+| Series | Download HTML |
+| --- | --- |
+| 3.x | [3.1](https://rileydeacon.github.io/s5-unlocker/versions.html?v=3.1) · [3.0](https://rileydeacon.github.io/s5-unlocker/versions.html?v=3.0) |
+| 2.x | [2.6.2](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.6.2) · [2.6.1](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.6.1) · [2.6](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.6) · [2.5.2](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.5.2) · [2.5.1](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.5.1) · [2.5](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.5) · [2.4](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.4) · [2.3](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.3) · [2.2.1](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.2.1) · [2.2](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.2) · [2.1](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.1) · [2.0](https://rileydeacon.github.io/s5-unlocker/versions.html?v=2.0) |
+| 1.x | [1.7](https://rileydeacon.github.io/s5-unlocker/versions.html?v=1.7) · [1.6](https://rileydeacon.github.io/s5-unlocker/versions.html?v=1.6) · [1.5](https://rileydeacon.github.io/s5-unlocker/versions.html?v=1.5) · [1.4](https://rileydeacon.github.io/s5-unlocker/versions.html?v=1.4) · [1.3](https://rileydeacon.github.io/s5-unlocker/versions.html?v=1.3) · [1.2](https://rileydeacon.github.io/s5-unlocker/versions.html?v=1.2) |
+
+[Browse all versions](https://rileydeacon.github.io/s5-unlocker/versions.html) · [Release notes and plugin packs](https://github.com/rileydeacon/s5-unlocker/releases)
+
+</details>
+
+## Recording modes
+
+Open Gate uses the full 3:2 sensor. CinemaScope uses the full width for a 2.4:1 image with letterboxing in live view. Both record 10-bit 4:2:0 HEVC.
+
+| Mode | Resolution | Frame rates |
+| --- | --- | --- |
+| Open Gate | 6K, 4.6K, 4.2K, 3.84K or 2.88K | 23.98p, 24p or 25p |
+| 3K Open Gate | 2880 × 1920 with 2×2 pixel binning | 24p, 48p or 59.94p (NTSC) · 25p or 50p (PAL) |
+| CinemaScope | 6K, 4K, 3.8K or 2.88K | 23.98p, 24p or 25p |
+| High-speed CinemaScope | 4096 × 1664 (NTSC) · 3840 × 1664 (PAL) | 48p (NTSC) · 50p (PAL) |
+
+Open Gate offers 72, 100, 150 and 200 Mbps. In PAL, CinemaScope 50p uses the **4K 50p** menu slot and CinemaScope 25p uses **5.9K 25p**.
+
+<details>
+<summary>More recording and monitoring options</summary>
+
+- **ALL-I (NTSC)** — Record C4K, 4K UHD or 4:3 anamorphic at 400 Mbps, or 1080p at 200 Mbps. Frame rate options include 23.98p, 24p, 29.97p and 59.94p. Use a V60 or V90 card for 400 Mbps.
+- **True 24p (NTSC)** — Record C4K, 4K UHD or 4:3 anamorphic in 10-bit 4:2:2 at 150 Mbps.
+- **1080p slow motion (NTSC)** — The 23.98p S&Q modes record 10-bit 4:2:2 even though the menu badge shows 8-bit 4:2:0.
+- **Super 35** — Record 4K UHD at 48p with an APS-C crop in 10-bit 4:2:0 HEVC at 72, 100, 150 or 200 Mbps.
+- **Noise reduction and sharpening** — The 0% option disables temporal noise reduction globally. In V-Log, set noise reduction and sharpening to `0` to turn them off or `+0.5` to `+10` for the stock controls.
+- **Monitoring** — Add 1.65× and 1.25× anamorphic de-squeeze to live view or force HDMI output to 1080p.
+
+</details>
+
+## Camera plugins
+
+Plugins require **Always On** (included automatically in 3.1.1). Follow the [SD card setup guide](https://rileydeacon.github.io/s5-unlocker/downloads/) and keep the core and all five plugins from the [3.1.1 pack](https://rileydeacon.github.io/s5-unlocker/downloads/S5-Plugin-Pack.zip) together.
+
+Insert the plugin card before turning on the camera. **After each cold boot or battery swap**, open **Menu → Video → Rec Quality** once, then return to standby. You can leave the recording mode unchanged.
+
+| Plugin | What it does |
+| --- | --- |
+| Synchro Scan | Adjust shutter frequency in 0.1 Hz steps. |
+| Gyroflow | Save motion data alongside your clips for stabilization in post. |
+| ARIA Log | Add a log profile in My Photo Style 1 while keeping regular V-Log available. |
+| False Colour | Check exposure on the LCD using a colour overlay. |
+| AREA 14 | Load looks you create in the open-source [AREA 14 editor](https://rileydeacon.github.io/s5-unlocker/#area14). |
+
+<details>
+<summary>Plugin controls and setup tips</summary>
+
+- **Synchro Scan** — Use ANGLE/ISO and set Fn2 to **Off (Disable Press and Hold)**. In standby, hold Fn2 and turn the top rear dial. After switching modes, wait for the Hz badge.
+- **Gyroflow** — Turn off in-body, lens and electronic stabilization before recording. The log omits those corrections. If a clip has no matching `.gcsv` file, check `S5PLUG` for `GYRO_####.gcsv`. Check timing and coverage on long takes.
+- **ARIA Log** — Reset My Photo Style 1, set its base to V-Log and press **DISP / Save**.
+- **False Colour** — Load `ARIA_FC.VLT` for ARIA or `VLOG_FC.VLT` for V-Log into SET4. Choose Vlog_709 or SET1–3 for monitoring. If the LCD only switches between Vlog_709 and plain log, open **Rec Quality** once to start the plugins. Leave HDMI View Assist unchanged.
+- **AREA 14** — Free, open-source 14-bit colour editor. You can edit and export `.area14`/`.BIN` looks in any browser without a camera; live WebUSB preview and saving to the camera require S5 Unlocker 3.1.1 Always On, the matching SD plugin pack, and desktop Chrome or Edge. [Open Web AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/). Existing packaged downloads and personal licenses continue to work offline.
+
+</details>
+
+## Shooting tips
+
+- **Check the recording format** in **Menu → Video → Rec Quality**. Read the text below the mode because some icons still show the original format.
+- **Use a V60 or V90 card** for sustained recording above 200 Mbps.
+- **At lower bitrates**, the remaining time display still assumes 200 Mbps. It counts down more slowly as you record.
+- **Before removing the battery in Temporary mode**, switch back to a factory recording mode. If Rec Quality appears empty afterward, enter live view, press **Q** and choose a recording mode on the touchscreen. If that fails, use **Reset Rec Settings** in the Setup menu.
+
+<details>
+<summary>Rolling shutter readout times</summary>
+
+| Mode | Readout |
+| -------------------------------------- | ---------------: |
+| Open Gate 23.98p | 30.9 ms |
+| Open Gate True 24.00p / PAL 25p | 26.5 ms |
+| 3K Open Gate 24.00p / 25.00p (PAL) | ≈15.5 ms |
+| 3K Open Gate 48.00p | 14.8 ms |
+| 3K Open Gate 50.00p (PAL) | 12.8 ms |
+| 3K Open Gate 59.94p | 12.4 ms |
+| CinemaScope 23.98p / 24.00p / 25p | 14.9–15.0 ms |
+| CinemaScope High-FPS (48p / 50p) | 15.0–15.5 ms |
+
+</details>
+
+John Druzbik’s [free matching LUTs and comparisons](https://johndruzbik.com/blog/five-camera-color-matrix-remapping/) help match S5 footage to the Blackmagic Cinema Camera 6K.
+
+## For developers
+
+- Edit [Web AREA 14](docs/area14/) directly (zero build step) or explore [LIMAT research](labs/limat/).
+- Use the [released SDK](sdk/SDK_3_1.md) for 3.1.1 plugins. Try the [v3.5 SDK preview](labs/sdk/) offline.
+- Read [Contributing & Maintaining](CONTRIBUTING.md) or list an independent plugin in the [community directory](community/).
+
+<details>
+<summary>Build the stable camera plugins</summary>
+
+Works on macOS (Xcode command line tools) and Linux or Windows (`arm-none-eabi-gcc` or LLVM `clang` + `ld.lld`). Run `python3 -B source/build.py` from the repository root, or build a single plugin:
 
 ```sh
-python3 -B sdk/pack_s5p.py source/v3/plugins/synchro.c --name synchro --flags 0x11 --out SYNCHRO.S5P
+python3 -B sdk/pack_s5p.py source/v3/plugins/synchro.c --name synchro --flags 0x11 --out .build/SYNCHRO.S5P
 ```
 
-[Earlier SDK and examples](https://github.com/rileydeacon/s5-unlocker/tree/v3.0/sdk) · [Previous releases](https://github.com/rileydeacon/s5-unlocker/releases)
+See the [plugin examples](source/v3/plugins/) and [ABI header](sdk/s5p_abi.h) for extensions through 1.3 and documented Stage-2 limits. The AREA 14 preview protocol is `0x0109`.
 
-## Shooting Tips & Unlock Quirks
-* Not all mode icons update to reflect the true recording format—this is a known and accepted quirk. Go to **Menu → Video → Rec Quality** and read the text detail under each mode to confirm your recording mode.
-* When recording in lower custom bit rates the remaining time counter still estimates 200M but will tick down proportionally slower as you film, relative to your chosen bit rate.
-* Any modes above 200M will require V60 or V90 cards for sustained recording.
+[Earlier SDK and examples](https://github.com/rileydeacon/s5-unlocker/tree/v3.0/sdk)
 
-> **Note:** If you are using temporary install mode and leave the camera set to an unlocked mode (e.g., 6K Open Gate) when removing the battery, you may see an empty Rec Quality screen after the cold boot. If this happens, enter live view, press Q and select a new Rec Quality mode via the touch screen. If that does not work, use the Reset Rec Settings in the Setup menu.
+</details>
 
-### Rolling Shutter Speeds
+## Credits
 
-| Mode                                   |          Readout |
-| -------------------------------------- | ---------------: |
-| **Open Gate 23.98p**                   |      **30.9 ms** |
-| **Open Gate True 24.00p / PAL 25p**    |      **26.5 ms** |
-| **3K Open Gate 24.00p / 25.00p (PAL)** |     **~15.5 ms** |
-| **3K Open Gate 48.00p**                |      **14.8 ms** |
-| **3K Open Gate 50.00p (PAL)**          |      **12.8 ms** |
-| **3K Open Gate 59.94p**                |      **12.4 ms** |
-| **CinemaScope 23.98p / 24.00p / 25p**  | **14.9–15.0 ms** |
-| **CinemaScope High-FPS** *(48p / 50p)* | **15.0–15.5 ms** |
+Created by [Riley Deacon](https://rileydeacon.com). Thanks to John Druzbik for contributing to 0% noise reduction and sharpening, and Shueib Dahir for PAL testing.
 
-### BMCC 6K Matching LUTs
-John Druzbik ([johndruzbik.com](https://johndruzbik.com/blog/five-camera-color-matrix-remapping/)) created a free set of BMCC 6K matching LUTs for use when matching the S5 to the BMCC 6K. Visit his website to view the comparisons and read about the LUT creation process.
-
-## Credits & Links
-
-An independent open-source project by [Riley Deacon](https://rileydeacon.com). Special thanks to **John Druzbik** ([johndruzbik.com](https://johndruzbik.com)) for contributing to 0% NR & Sharpening and **Shueib Dahir** for PAL testing.
-
-[Open in Chrome (v3.1.1)](https://rileydeacon.github.io/s5-unlocker/) · [Plugins & SDK](https://rileydeacon.github.io/s5-unlocker/#customize) · [Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/#help) · [Report an issue](https://github.com/rileydeacon/s5-unlocker/issues) · [Buy me a coffee](https://buy.stripe.com/5kQ7sMebI3HNfgSfFxgjC00)
+[Open S5 Unlocker](https://rileydeacon.github.io/s5-unlocker/) · [Get help](https://rileydeacon.github.io/s5-unlocker/#help) · [Report an issue](https://github.com/rileydeacon/s5-unlocker/issues) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](NOTICES.md)

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Previous versions · S5 Unlocker</title>
+<style>
+:root {color-scheme:dark; font: 17px/1.5 system-ui,sans-serif; background:#0e1012; color:#f4f6f7}
+main {max-width:34rem; margin:10vh auto; padding:1.5rem}
+h1 {line-height:1.12; letter-spacing:-.035em; font-size:clamp(1.8rem,6vw,2.6rem)}
+p {color:#c1c9d0}
+a {color:#75e0cf}
+#save {background:#75e0cf; color:#101819; font-weight:650; padding:.7rem 1rem; border-radius:.6rem; text-decoration:none}
+#save:not([hidden]) {display:inline-block}
+#list {display:flex; flex-wrap:wrap; gap:.5rem; margin:1.25rem 0 0; padding:0; list-style:none}
+#list a {display:inline-block; padding:.35rem .7rem; border:1px solid #2b3238; border-radius:.45rem; text-decoration:none; font:500 15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+#list a:hover {border-color:#75e0cf; background:#161b1f}
+nav {margin-top:2.5rem}
+</style>
+</head>
+<body>
+<main>
+<a href="./">S5 Unlocker</a>
+<h1>Previous versions</h1>
+<p id="status" role="status">Choose an older installer below to verify and download its HTML file. Open downloaded files in desktop Chrome or Edge (local HTML files cannot use WebUSB on Android). Historical installers are preserved as originally published and may contain obsolete links or support instructions.</p>
+<noscript>Enable JavaScript to verify and download a historical installer.</noscript>
+<a id="save" hidden>Download HTML</a>
+<ul id="list" hidden></ul>
+<nav><a href="versions.html">All versions</a> · <a href="./">Use the latest version</a></nav>
+</main>
+<script>
+// Map each version to its original commit and the SHA-256 of docs/index.html.
+// Only download verified bytes. Never insert historical HTML into this page.
+const versions = new Map([
+  ["3.1", ["da60c3909ba16c1c0616aebd6848120d1932f134", "0cddfd124853b6ded3ee24a7c84205dcf9be42d82b2889d909e86e8513152528"]],
+  ["3.0", ["6d2e35651495cd94f9abe17623b2b5cb95685c0a", "a26d71abb66afe7df074dfd193e1e938659d5262efe43ed6c5ec306f02bd717e"]],
+  ["2.6.2", ["be93d15d15ec00bc7aa686e8fabefffbb1dcf6a6", "f27c1bbd00fefa23c37c4a92dee9f59f03dbbacadf5d99735c79a4426516985d"]],
+  ["2.6.1", ["647f09b406e824388c7ecdb4c204512eab7e881f", "253a6ce2cc88b99144e239bc399f5a453d347d252ba8b774a70c6a19e5366e26"]],
+  ["2.6", ["9c465ab99de63eb60723e87c86be353568bd41b8", "58eaab3002d04351797f43bb8ba87218f32ecdd7cdd2ff288ccbd5f2e04f30d4"]],
+  ["2.5.2", ["f8b398142fd4aba2423360cc1daad799ecee3a6f", "2345dfdf6a6ffe83c04faab6baa02858176945ee9f1aa0dbde1714b5ac545a06"]],
+  ["2.5.1", ["9e3ada717ae45b2a401afd81eb0ea8e3070649a8", "ba423af796b9cc2c73054c947ab4da1d60413182c0d6a2dcfe367fb5f936d876"]],
+  ["2.5", ["daae7545631a0f991d0d203374c6c81d83216ad6", "85f6e9b6033c25d7041b4709f6083a0076e4c1e338041d41f2fe07736a648ed4"]],
+  ["2.4", ["0e295e3f92d67fdb825d630496a63a3a19d3e34d", "ccb0c2b5d6f275d5070c0451becbfdc4fd9c6a426e503dfbff0873049e06a591"]],
+  ["2.3", ["cd26a61577ccf99eb515f3db5b75e9fb257ad6f1", "94c4cd0aed6a72e3cc3077b7bf337eda1a1f6ae664f5755f500981fb9795f186"]],
+  ["2.2.1", ["b172a365cc6a6253f47f38b9d7106d7a2453e27a", "a518eedae4cacedb1f20e94f30b8c81d8a1b8f474a95856ce778f96380421464"]],
+  ["2.2", ["f42ba895fff47d19da77af1b16055b0b0da00209", "b001eb8cf638347ffac562359a15e7372b96cc5b2d89803f3708b35e19428a05"]],
+  ["2.1", ["2ffa1daf3e04fd98ac409e43d50619747920c7e9", "bc542afe9d37cd0c8479dead1986c19b9c70bc2fd84e1d26fb5ef12d9f4994d4"]],
+  ["2.0", ["1ad445e644b06c4cd0fb814bdf44597625039102", "189f18bf946e8d61d823266a0b9377c90300654324b99b98408689e554af2b05"]],
+  ["1.7", ["599ba96adfc664f9f659421bc6b49e1c05fa89ed", "47dc664cb67b6eeb6b41fe89f10d2016fc2add68722ddc1d5851566edd834498"]],
+  ["1.6", ["a6c6fbccba41ce7703287feb7f7be1a0d9359e93", "8cca17f27f268159109e51394bded3dc0b897beb0f8f6cbc21acbbafecbc3b8b"]],
+  ["1.5", ["3d0c9e1d7e0e3435e62275234086cb85547faa84", "ed3d176ca3e23da2de775a6ab991b59b286d7955e823e55ef6977d6443edf962"]],
+  ["1.4", ["d618ddc54faf9dc71cfaaff2ead275a3a4f94055", "002a96069d8d00cdc72cfecaa7c11ee6e4b8c031d75af8cdc5782cd60095cd38"]],
+  ["1.3", ["92e7f4c558317988a3328bd386ab6db442db69da", "c6ed2147bb390255ab23587b7f3569d6816e5fb5894134d723ad204a309ddb7f"]],
+  ["1.2", ["81d06d7d7206ba3cf68cf2d1fead2edcbad1c9f3", "9f91447b746b54e02376f63210a83a97bb660e7549e46eb33e818409813c1663"]],
+]);
+function renderList() {
+  const list = document.getElementById('list');
+  for (const ver of versions.keys()) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '?v=' + encodeURIComponent(ver);
+    a.textContent = ver;
+    li.append(a);
+    list.append(li);
+  }
+  list.hidden = false;
+}
+async function download() {
+  const version = new URLSearchParams(location.search).get('v');
+  const status = document.getElementById('status');
+  if (!versions.has(version)) {
+    if (version) status.textContent = 'Version "' + version + '" was not found. Choose an available version below.';
+    renderList();
+    return;
+  }
+  const [commit, expected] = versions.get(version);
+  const save = document.getElementById('save');
+  document.querySelector('h1').textContent = 'S5 Unlocker ' + version;
+  status.textContent = 'Checking the original installer…';
+  try {
+    const response = await fetch(
+      'https://raw.githubusercontent.com/rileydeacon/s5-unlocker/' + commit + '/docs/index.html',
+      {credentials:'omit', signal:AbortSignal.timeout(20000)}
+    );
+    if (!response.ok) throw new Error('Unavailable');
+    const bytes = await response.arrayBuffer();
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const actual = Array.from(hash, n => n.toString(16).padStart(2,'0')).join('');
+    if (actual !== expected) throw new Error('Unexpected file');
+    save.href = URL.createObjectURL(new Blob([bytes], {type:'application/octet-stream'}));
+    save.download = 'S5-Unlocker-' + version + '.html';
+    save.hidden = false;
+    status.textContent = 'Open ' + save.download + ' in desktop Chrome or Edge. If the download didn’t start, use the button below.';
+    save.click();
+  } catch {
+    status.textContent = 'We couldn’t retrieve and verify this installer. Check your connection and reload the page, or use the latest version.';
+  }
+}
+download();
+</script>
+</body>
+</html>

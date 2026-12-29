@@ -1,0 +1,39 @@
+name: Community project listing
+description: Propose an independent plugin, LUT pack, or tool for community/README.md.
+title: "[Community]: "
+labels: ["community"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Independent plugins are published and supported in their authors' own repositories.
+        A listing in `community/README.md` is optional and does not imply a security audit.
+        You can also submit a pull request editing `community/README.md` directly.
+  - type: input
+    id: name
+    attributes:
+      label: Project name and maintainer
+      placeholder: "e.g. CineName — @username"
+    validations:
+      required: true
+  - type: input
+    id: links
+    attributes:
+      label: Source repository, releases page, and license
+      placeholder: "https://github.com/you/your-plugin (MIT)"
+    validations:
+      required: true
+  - type: input
+    id: compat
+    attributes:
+      label: Compatibility and conflicts
+      placeholder: "SDK 3.1.1, DC-S5/S5D FW 2.9, conflicts with S5P_CAP_OSD_PASSIVE? No"
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: Verification evidence
+      description: Distinguish offline simulation, camera observation, and recorded file checks. Include installation and removal instructions link.
+    validations:
+      required: true

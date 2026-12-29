@@ -11,12 +11,16 @@
 #define S5P_API_MINOR_V12     2u
 #define S5P_API_MINOR_V13     3u
 #define S5P_MAX_PLUGINS       8u
+/* Legacy Stage-1 constants (116 KiB arena, 96 KiB max file).
+ * The shipped 3.1.1 Stage-2 runtime (S5UCORE.BIN) places plugins in a 64 KiB
+ * arena (0x07EEE000..0x07EFDFFF) and caps individual .S5P files at 20,992 B
+ * in LIST.TXT manifest mode (24 KiB SD scratch minus 3.5 KiB manifest headroom). */
 #define S5P_MAX_PLUGIN_SIZE   (96u * 1024u)
 #define S5P_NAME_MAX          16u
 #define S5P_PATH_MAX          64u
 
-/* Arena layout inside the 120 KiB volatile postboot4 RAM envelope
- * (0x07EE7020..0x07F05FFF; 0x07F06000..0x07F06FFF is host mutable + stack). */
+/* Legacy Stage-1 arena constants (see Stage-2 note above; S5UCORE.BIN passes
+ * the actual Stage-2 arena base 0x07EEE000 and 64 KiB size at runtime). */
 #define S5P_HOST_BASE_ADDR    0x07EE7020u
 #define S5P_ARENA_BASE_ADDR   0x07EE9000u
 #define S5P_ARENA_LIMIT_ADDR  0x07F06000u
@@ -35,13 +39,16 @@
 #define S5P_CAP_DUAL_ISO      (1u << 7) /* Exclusive: Manual Dual Native ISO lock */
 #define S5P_CAP_CINELOOK      (1u << 8) /* Exclusive: ISP_FRONT tone curve + ISP_YC chroma/color */
 
+/* Private colour-bank negotiation bits used by AREA14 (BAYER16) and ARIA with
+ * S5UCORE.BIN (see sdk/colour.h). In 3.1.1, S5UCORE.BIN sets api->set_cinelook
+ * to NULL unless the plugin holds S5P_CAP_ARIA2 during s5p_plugin_init(). */
 #define S5P_CAP_BAYER16 (1u << 12)
 #define S5P_CAP_ARIA2 (1u << 13)
 #define S5P_CAP_EXCLUSIVE_MASK \
     (S5P_CAP_HW_WFM | S5P_CAP_HW_LUT | S5P_CAP_SHUTTER_TG | S5P_CAP_FOCUS_DRIVE | S5P_CAP_VIEW_ASSIST | S5P_CAP_DUAL_ISO | S5P_CAP_CINELOOK | S5P_CAP_BAYER16 | S5P_CAP_ARIA2)
 
 #define S5P_CAM_DC_S5_FW29    0x8012u
-#define S5P_CAM_DC_S1H_FW28   0x8932u
+#define S5P_CAM_DC_S1H_FW28   0x8932u /* Reserved ID; 3.1.1 targets DC-S5/S5D FW 2.9 only */
 
 enum s5p_status {
     S5P_OK              = 0,
@@ -179,9 +186,9 @@ typedef struct {
     void     (*get_clip_info)(s5p_clip_info_t *out);
     int      (*get_imu_sample)(int16_t gyro[3], int16_t accel[3], uint32_t *ts_us);
     int      (*get_lens_info)(uint16_t *focal_mm10, uint16_t *fnum10, uint32_t *focus_pos);
-    void     (*hw_wfm_set)(uint32_t mode, uint16_t x, uint16_t y);
+    void     (*hw_wfm_set)(uint32_t mode, uint16_t x, uint16_t y); /* Unwired no-op stub in 3.1.1 */
     int      (*hw_lut_load)(const char *vlt_path);
-    int      (*focus_step)(int8_t dir_speed);
+    int      (*focus_step)(int8_t dir_speed);                      /* Unwired stub in 3.1.1 (returns -1) */
     int      (*get_view_assist)(uint8_t *lcd_on, uint8_t *lut_slot);
     int      (*set_view_assist)(uint8_t lcd_on, uint8_t lut_slot);
 
@@ -193,7 +200,9 @@ typedef struct {
     int      (*set_shutter_synchro)(uint32_t target_dhz); /* 0=off, else 0.1 Hz (e.g. 603 = 60.3 Hz) */
     int      (*get_exposure_info)(s5p_exposure_t *out);
 
-    /* API v1.2 extensions (valid when api_minor >= S5P_API_MINOR_V12) */
+    /* API v1.2 extensions (valid when api_minor >= S5P_API_MINOR_V12).
+     * In 3.1.1, S5UCORE.BIN sets set_cinelook to NULL except during init for a
+     * plugin holding S5P_CAP_ARIA2; always check for NULL before calling. */
     int      (*set_cinelook)(const s5p_cinelook_t *cfg); /* NULL or enable=0 disables */
     uint8_t  (*get_photo_style)(void);                   /* live Photo Style byte (0x09=Like709, 0x0A=V-Log) */
 } s5p_host_api_t;

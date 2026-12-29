@@ -4302,7 +4302,7 @@ const WebUsbTransport = (() => {
 
     async function requestAndOpen() {
       if (typeof navigator === 'undefined' || !navigator.usb) {
-        throw makeErr('WebUSB unavailable', 'Open this page in desktop Chrome or Edge to connect over USB-C.');
+        throw makeErr('WebUSB unavailable', 'Open this page in Chrome or Edge on desktop or Android to connect over USB-C.');
       }
       let openedDev = null;
       try {
@@ -5720,7 +5720,7 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
   async function handleConnect(ro) {
     if (busy) return;
     if (!navigator.usb) {
-      setHint('waitingHint', 'WebUSB is not available in this browser. Open this page in desktop Chrome or Edge.', true);
+      setHint('waitingHint', 'WebUSB is not available in this browser. Open this page in Chrome or Edge on desktop or Android.', true);
       return;
     }
     busy = true; updateActionButtons();

@@ -32,7 +32,7 @@ Read [sdk/s5p_abi.h](sdk/s5p_abi.h) before choosing capability flags (`sdk/` is 
 
 ## Packaging & forks
 
-Hosted CI verifies the shipped 3.1.1 plugin pack digest, every file inside the offline and source archives, GCC/LLVM ELF builds, and ARM replay. Exact byte-for-byte reproduction of the shipped 3.1.1 macOS binaries and ZIPs depends on the local Xcode and Python/zlib versions; different compiler versions can change output bytes without changing behaviour.
+Hosted CI runs portable checks, archive integrity verification, and GCC/LLVM ELF builds on Ubuntu on every push and pull request; the macOS build and ARM replay job is manual (`workflow_dispatch`). Exact byte-for-byte reproduction of the shipped 3.1.1 macOS binaries and ZIPs depends on the local Xcode and Python/zlib versions; different compiler versions can change output bytes without changing behaviour.
 
 - `tools/rebuild_downloads.py` builds `S5U.BIN`, `S5UCORE.BIN`, and the 5 stock `.S5P` plugins from source, generates `VLOG_FC.VLT` and `ARIA_FC.VLT` via [tools/gen_falsecolor_vlts.py](tools/gen_falsecolor_vlts.py), packages camera source separately, and builds the offline site archive (`docs/S5-Unlocker-3.1.1.zip` includes the installer, Web AREA 14, Diagnostics, and `S5-Plugin-Pack.zip`). By default it verifies byte-for-byte identity against `docs/` and [docs/SHA256SUMS](docs/SHA256SUMS) without modifying `docs/`.
 - Pass `--update-docs` only when intentionally updating release files (adding `--allow-pack-change` only when camera binaries themselves are intentionally updated and hardware-tested).

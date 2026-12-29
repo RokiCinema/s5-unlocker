@@ -1853,7 +1853,7 @@ if (typeof document !== 'undefined') {
     el('btnScan').onclick = async () => {
       if (busy) return;
       if (typeof navigator === 'undefined' || !navigator.usb) {
-        el('scanStatus').textContent = 'WebUSB is not available in this browser. Open this page in desktop Chrome or Edge.';
+        el('scanStatus').textContent = 'WebUSB is not available in this browser. Open this page in Chrome or Edge on desktop or Android.';
         return;
       }
       reset();

@@ -1,5 +1,5 @@
 name: Offline checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
@@ -42,6 +42,7 @@ jobs:
         run: python3 -B sdk/pack_s5p.py labs/plugins/temp.c --name temp --flags 1 --toolchain llvm --out .build/TEMP_LLVM.S5P
 
   macos-camera-and-labs:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

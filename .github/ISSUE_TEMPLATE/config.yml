@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting & FAQ
+    url: https://rileydeacon.github.io/s5-unlocker/#help
+    about: Camera setup, Windows Zadig / Linux udev USB setup, plugin updates, and recovery steps.
+  - name: Community Directory
+    url: https://github.com/rileydeacon/s5-unlocker/tree/main/community
+    about: Independent plugins, tools, and how to list your own project.

@@ -5,9 +5,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#ifdef S5U_CAMERA
+#if defined(S5U_CAMERA) && defined(__APPLE__)
 #define S5U_CODE  __attribute__((section("__S5U,__text,regular,pure_instructions")))
 #define S5U_CONST __attribute__((section("__S5U,__const")))
+#elif defined(S5U_CAMERA)
+#define S5U_CODE  __attribute__((section(".s5u.text")))
+#define S5U_CONST __attribute__((section(".s5u.rodata")))
 #else
 #define S5U_CODE
 #define S5U_CONST

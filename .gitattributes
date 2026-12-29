@@ -1,0 +1,14 @@
+*.py text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.sh text eol=lf
+*.area14 binary
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.s text eol=lf
+*.S text eol=lf
+docs/SHA256SUMS text eol=lf

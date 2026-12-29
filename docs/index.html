@@ -703,9 +703,6 @@ footer.app-footer{border:0;font:13px var(--sans)}
  .lookBefore{left:7px}.lookAfter{right:7px}
  #looksPage .studioClose{padding:30px 14px}
 }
-#purchaseInfo{background:var(--surface);color:var(--needle);border:1px solid var(--on);padding:28px;margin:auto;width:min(420px,90vw)}
-#purchaseInfo::backdrop{background:#000b}
-#looksPage #purchaseInfo p{font-size:15px;margin:12px 0}
 @media(max-width:650px){
  .pluginList{grid-template-columns:1fr;gap:12px}
 }
@@ -1281,7 +1278,7 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
         </svg>
       </div>
       <h2 class="headline">Connect your Lumix S5 or S5D</h2>
-      <p class="reassure">Firmware 2.9 required &middot; Connect directly over USB&#8209;C.</p>
+      <p class="reassure">Firmware 2.9 required &middot; Connect directly over USB&#8209;C. Upgrading or removing Always&nbsp;On? Select a factory video mode, wait for card activity to stop, switch off, unplug USB&#8209;C, remove both SD cards and pull the battery for 5&nbsp;seconds first.</p>
       <div class="prep-grid">
         <div class="prep-item">
           <span class="prep-num">1</span>
@@ -1754,7 +1751,7 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
         <div id="panelPersistent" class="hidden">
           <p class="reassure" style="margin:0 0 14px;">After the save completes, follow the battery removal instructions. Then open <strong>Menu &rarr; Video &rarr; Rec&nbsp;Quality</strong> once to trigger and activate your unlocked modes and de&#8209;squeeze options.</p>
           <div class="save-box">
-            <p><strong>Before saving</strong> Leave both SD slots empty. If plugins have run, select a factory video mode, switch off, unplug USB&#8209;C and remove the battery for 5 seconds. Reinsert it and reconnect in Service Mode.</p>
+            <p><strong>Before saving</strong> Select a factory video mode, wait for card activity to stop, switch off, unplug USB&#8209;C, remove both SD cards and remove the battery for 5 seconds. Reinsert the battery, leave both slots empty and reconnect in Service Mode.</p>
             <p><strong>During the save</strong> Keep the battery above 50% and USB&#8209;C connected until the save finishes. Losing power can prevent the camera from starting.</p>
             <label class="ack-row" for="ackInstallFlash">
               <input id="ackInstallFlash" type="checkbox">
@@ -1778,7 +1775,7 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
       <p id="commitLead" class="lead">Opening that list finishes the save &mdash; you don&rsquo;t need to pick anything yet. Keep USB&#8209;C plugged in, then click below.</p>
       <div class="actions center">
         <button id="btnVerify" class="btn-primary" type="button">I opened the menu &mdash; Finish</button>
-        <button id="btnCancelCommit" class="btn-secondary" type="button">Cancel and undo</button>
+        <button id="btnCancelCommit" class="btn-secondary" type="button">Cancel before opening menu</button>
       </div>
       <div id="commitProgWrap" class="prog hidden"><div id="commitProgBar" class="prog-bar"></div></div>
       <p id="commitHint" class="hint-msg hidden"></p>
@@ -1804,10 +1801,10 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
       <div class="ram-notes">
         <div class="ram-note">
           <p class="ram-note-title">Battery swap tip</p>
-          <p class="ram-note-copy">We recommend choosing a factory video mode before swapping batteries. Forgot? If Rec&nbsp;Quality looks blank, you can get the list back.</p>
+          <p class="ram-note-copy">We recommend choosing a factory video mode before swapping batteries. Forgot? If Rec&nbsp;Quality looks blank, you can get the list back without a computer:</p>
           <ol class="ram-note-copy">
-            <li>If a factory mode is available, select it and reopen Rec&nbsp;Quality.</li>
-            <li>If the list is empty, try reapplying Temporary with the same settings. Select a factory mode, then remove Temporary again.</li>
+            <li>Enter live view, press <strong>Q</strong> and pick a recording mode on the touchscreen.</li>
+            <li>If that fails, use <strong>Reset Rec Settings</strong> in the Setup menu, or reapply Temporary with the same settings and switch to a factory mode.</li>
           </ol>
         </div>
         <div class="ram-note ram-note-row">
@@ -1837,15 +1834,13 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
       <div class="risk-box">
         <div class="actions" style="margin:0 0 22px"><button id="btnChangePermOptions" class="btn-primary" type="button">Update or change setup&hellip;</button></div>
         <p class="risk-title">Remove Always On</p>
-        <p class="risk-copy">Start with both SD slots empty. If plugins have run, first select a factory video mode, switch off, unplug USB-C and remove the battery for 5 seconds. Reinsert it and reconnect in Service Mode. Keep battery above 50% and USB&#8209;C plugged in &mdash; losing power during removal can stop startup.</p>
+        <p class="risk-copy">Select a factory video mode, wait for card activity to stop, switch off, unplug USB&#8209;C, remove both SD cards and remove the battery for 5 seconds. Reinsert the battery, leave both slots empty and reconnect in Service Mode. Keep battery above 50% and USB&#8209;C plugged in &mdash; losing power during removal can stop startup.</p>
         <label class="ack-row" for="ackUninstallFlash">
           <input id="ackUninstallFlash" type="checkbox">
           <span>I understand the risk of removing Always On</span>
         </label>
         <div class="actions" style="margin-top:14px;">
           <button id="btnUninstallFlash" class="btn-secondary" type="button" disabled>Remove Always On</button>
-          <button id="btnForceUninstallFlash" class="btn-subtle hidden" type="button">Remove anyway</button>
-          
         </div>
         <div id="armedProgWrap" class="prog hidden"><div id="armedProgBar" class="prog-bar"></div></div>
         <p id="armedNote" class="hint-msg hidden"></p>
@@ -1890,8 +1885,8 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
 <div id="customize" class="page stage-card" hidden>
  <section id="pluginIntro">
   <div class="pluginHero">
-   <div><small>FREE PLUGIN PACK</small><h1>Four new tricks. <br>One SD card.</h1>
-    <p>Get Gyroflow, False Colour, Synchro Scan and ARIA Log. The free AREA 14 camera plugin loads saved looks. The AREA 14 desktop editor is sold separately.</p>
+   <div><small>FREE PLUGIN PACK</small><h1>Five tools. <br>One SD card.</h1>
+    <p>Includes Gyroflow, False Colour, Synchro Scan, ARIA Log and the AREA 14 camera plugin. Both the plugins and <a href="area14/index.html">Web AREA 14</a> are free and open source.</p>
     <a class="cta primary" href="downloads/S5-Plugin-Pack.zip" download>Download free pack ↓</a><p><span class="packLinks"><a href="downloads/S5-Unlocker-3.1.1-camera-source.zip" download>Camera source and SDK ↓</a> · <a href="downloads/index.html">Installation guide →</a> <a href="https://github.com/rileydeacon/s5-unlocker">View source ↗</a></span></p>
    </div>
    <svg viewBox="0 0 440 300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -1961,17 +1956,17 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
   </div>
  
  
- <div class="list-card" style="margin:32px 0 0"><p class="list-card-title">Four one-time camera settings (required for plugins to show up)</p><ol><li><strong>Cold boot after copying to SD:</strong> Turn the camera off, unplug USB-C and remove the battery for 5 seconds. Reinsert the card and battery, power on, and open <strong>Menu → Video → Rec Quality</strong> once.</li><li><strong>Synchro Scan:</strong> Set <strong>SS/Gain Operation</strong> to <strong>ANGLE/ISO</strong> and assign <strong>Fn2</strong> to <strong>Off (Disable Press and Hold)</strong>. Hold Fn2 and turn the top rear dial in standby to trim in 0.1 Hz steps.</li><li><strong>ARIA Log:</strong> Reset <strong>My Photo Style 1</strong>, set its base to <strong>V-Log</strong>, and press <strong>DISP / Save</strong>. Regular V-Log stays available.</li><li><strong>False Colour &amp; View Assist:</strong> Load <strong>ARIA_FC.VLT</strong> (for ARIA) or <strong>VLOG_FC.VLT</strong> (for V-Log) into <strong>SET4</strong>, then select <strong>Vlog_709</strong> or SET1–3 for monitoring. Leave View Assist <strong>OFF</strong> on Print 709 looks.</li></ol></div>
+ <div class="list-card" style="margin:32px 0 0"><p class="list-card-title">Plugin startup and one-time camera settings</p><ol><li><strong>Every cold boot / after copying to SD:</strong> Wait for card activity to stop, turn the camera off, unplug USB-C and remove the battery for 5 seconds. Reinsert the card and battery, power on, and open <strong>Menu → Video → Rec Quality</strong> once.</li><li><strong>Synchro Scan (one-time):</strong> Set <strong>SS/Gain Operation</strong> to <strong>ANGLE/ISO</strong> and assign <strong>Fn2</strong> to <strong>Off (Disable Press and Hold)</strong>. Hold Fn2 and turn the top rear dial in standby to trim in 0.1 Hz steps.</li><li><strong>ARIA Log (one-time):</strong> Reset <strong>My Photo Style 1</strong>, set its base to <strong>V-Log</strong>, and press <strong>DISP / Save</strong>. Regular V-Log stays available.</li><li><strong>False Colour &amp; View Assist (one-time):</strong> Load <strong>ARIA_FC.VLT</strong> (for ARIA) or <strong>VLOG_FC.VLT</strong> (for V-Log) into <strong>SET4</strong>, then select <strong>Vlog_709</strong> or SET1–3 for monitoring. Leave View Assist <strong>OFF</strong> on Print 709 looks.</li></ol></div>
  </section>
  </div>
 <div id="area14" class="page stage-card" hidden>
   <section class="a14Pitch" aria-labelledby="area14Title">
     <div>
-      <p class="a14Kicker"><svg class="a14Alien" viewBox="0 0 17 14" width="34" height="28" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="10" y="0" width="1" height="1"/><rect x="11" y="0" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/><rect x="13" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="12" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="0" y="11" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/></svg><span>AREA 14 · macOS &amp; Windows</span></p>
+      <p class="a14Kicker"><svg class="a14Alien" viewBox="0 0 17 14" width="34" height="28" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="10" y="0" width="1" height="1"/><rect x="11" y="0" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/><rect x="13" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="12" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="0" y="11" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/></svg><span>AREA 14 · Free &amp; Open Source · Runs in your browser</span></p>
       <h1 id="area14Title">Design your own camera’s color science.</h1>
       <p class="a14Lead">Create custom in-camera looks in <span>14-bit</span> linear color space. Take control of how your Lumix S5 or S5D renders color, contrast and light.</p>
       <div class="a14Actions">
-        <a class="a14Btn a14BtnPrimary" href="https://area14-fulfillment.cliphouse.workers.dev/buy" target="_blank" rel="noopener noreferrer">Buy AREA 14 · $29.99 USD &nearr;</a>
+        <a class="a14Btn a14BtnPrimary" href="area14/index.html">Open AREA 14 &rarr;</a>
         <a class="a14Btn" href="#customize">Free plugins &rarr;</a>
       </div>
     </div>
@@ -2228,19 +2223,19 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
   </section>
 
   <section class="a14Questions" aria-labelledby="area14Faq">
-    <h2 id="area14Faq">Before you buy</h2>
-    <p><strong>AREA 14 requires S5 Unlocker with Always On and SD plugin support enabled.</strong> The <a href="#unlock">unlocker</a> and <a href="#customize">camera plugin</a> are free and open source.</p>
-    <p>You’ll need an original Lumix DC-S5 or DC-S5D on firmware 2.9 and either an Apple Silicon Mac or a Windows x64 PC. The S5II, S5IIX, S9 and Intel Macs are unsupported.</p>
-    <p><strong>Windows Beta.</strong> The installer is unsigned. We tested installation and offline editing in a Windows 11 virtual machine. We haven’t verified USB camera control on a physical Windows PC yet.</p>
-    <p>One purchase gives you a personal lifetime license for both platforms. The editor works offline.</p>
+    <h2 id="area14Faq">Before you start</h2>
+    <p><strong>You can edit and export looks in your browser without a camera.</strong> Live WebUSB preview and saving to the camera require S5 Unlocker 3.1.1 with Always On and the matching SD plugin pack. The <a href="#unlock">unlocker</a>, <a href="#customize">camera plugin</a> and <a href="area14/index.html">Web AREA 14 editor</a> are free and open source under the MIT license.</p>
+    <p>For live preview, you’ll need an original Lumix DC-S5 or DC-S5D on firmware 2.9 and desktop Chrome or Edge (macOS, Windows with Zadig, or Linux with udev). Offline <code>.area14</code> and <code>.BIN</code> editing works in any modern browser with no installation.</p>
+    <p>The S5II, S5IIX and S9 are unsupported. Existing packaged desktop downloads and personal licenses continue to work offline.</p>
     <a href="#area14-help">AREA 14 FAQ &amp; troubleshooting &rarr;</a>
   </section>
 
   <section class="a14Close" aria-labelledby="area14CloseTitle">
     <h2 id="area14CloseTitle">Make your camera your own.</h2>
-    <p>After payment, download the app and AREA 14.license from the confirmation page. Choose Open License in the app and select your license file. Keep a backup.</p>
+    <p>AREA 14 opens directly in your browser with no install, account, activation or purchase. Optional tips help support ongoing community maintenance and camera testing.</p>
     <div class="a14Actions">
-      <a class="a14Btn a14BtnPrimary" href="https://area14-fulfillment.cliphouse.workers.dev/buy" target="_blank" rel="noopener noreferrer">Buy AREA 14 · $29.99 USD &nearr;</a>
+      <a class="a14Btn a14BtnPrimary" href="area14/index.html">Open AREA 14 &rarr;</a>
+      <a class="a14Btn" href="https://buy.stripe.com/5kQ7sMebI3HNfgSfFxgjC00" target="_blank" rel="noopener noreferrer">Leave a tip &nearr;</a>
       <a class="a14Btn" href="#unlock">Get S5 Unlocker 3.1.1 &rarr;</a>
     </div>
   </section>
@@ -2289,11 +2284,11 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
  <p><strong>Camera in use.</strong> Close other camera apps or installer tabs and try again.</p>
  <p><strong>Connection incomplete.</strong> Check the USB data cable and Service Mode, then try again.</p>
 </details>
-<details id="faq-windows-zadig"><summary>Using a Windows PC</summary><p class="faq-summary">Windows needs a quick one-time driver change so Chrome can talk to your S5.</p>
+<details id="faq-windows-zadig"><summary>Using a Windows PC</summary><p class="faq-summary">Windows needs a quick one-time driver change on the Service Mode device only so Chrome can talk to your S5.</p>
       <div class="faq-body">
         <div class="kv-row">
           <span class="kv-key">Step 1</span>
-          <span class="kv-val">Turn on your S5 in Service Mode and plug it into your PC.</span>
+          <span class="kv-val">Turn on your S5 in Service Mode (Single Shot dial + hold Playback &amp; AF&#8209;ON) and plug it into your PC.</span>
         </div>
         <div class="kv-row">
           <span class="kv-key">Step 2</span>
@@ -2301,11 +2296,18 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
         </div>
         <div class="kv-row">
           <span class="kv-key">Step 3</span>
-          <span class="kv-val">Click <strong>Options &rarr; List All Devices</strong>, pick your Lumix S5, select <strong>WinUSB</strong>, and click <strong>Replace Driver</strong>.</span>
+          <span class="kv-val">Click <strong>Options &rarr; List All Devices</strong> and pick <strong>only</strong> the DC&#8209;S5 Service Mode device whose <strong>USB ID is <code>04DA 2370</code></strong>. <strong>If <code>04DA 2370</code> is missing, stop</strong> &mdash; your camera may not be in Service Mode, or the USB cable/port may not be carrying data. Leave the normal file&#8209;transfer device unchanged. Select <strong>WinUSB</strong> and click <strong>Replace Driver</strong>.</span>
         </div>
         <div class="kv-row">
           <span class="kv-key">Step 4</span>
           <span class="kv-val">Refresh the installer page in Chrome and click <strong>Connect Camera</strong>.</span>
+        </div>
+      </div></details>
+<details id="faq-linux-udev"><summary>Using Linux</summary><p class="faq-summary">Linux needs a one-time <code>udev</code> permission rule so Chrome or Edge can access the Service Mode USB device.</p>
+      <div class="faq-body">
+        <div class="kv-row">
+          <span class="kv-key">udev rule</span>
+          <span class="kv-val">Add <code>SUBSYSTEM=="usb", ATTR{idVendor}=="04da", ATTR{idProduct}=="2370", TAG+="uaccess"</code> to <code>/etc/udev/rules.d/70-lumix-s5-service.rules</code> (ordered before systemd&rsquo;s <code>73-seat-late.rules</code>), run <code>sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</code>, then unplug and reconnect the camera in Service Mode.</span>
         </div>
       </div></details>
 </section>
@@ -2314,15 +2316,15 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
       <div class="faq-body">
         <div class="kv-row">
           <span class="kv-key">Temporary mode</span>
-          <span class="kv-val">Stays active when you flip the power switch off and back on, but clears as soon as you remove the battery. We recommend selecting a factory mode before a battery swap. If Rec Quality looks empty afterward, try reapplying Temporary with the same settings, selecting a factory mode and removing Temporary again.</span>
+          <span class="kv-val">Stays active when you flip the power switch off and back on, but clears as soon as you remove the battery. We recommend selecting a factory mode before a battery swap. If Rec Quality looks empty afterward, enter live view, press <strong>Q</strong> and pick a recording mode on the touchscreen. If that fails, use <strong>Reset Rec Settings</strong> in the Setup menu, or reapply Temporary with the same settings and switch to a factory mode.</span>
         </div>
         <div class="kv-row">
           <span class="kv-key">Always On mode</span>
-          <span class="kv-val">Stays installed across power cycles and battery swaps. Open <strong>Menu &rarr; Video &rarr; Rec Quality</strong> once after a cold boot to activate your unlocked modes and extra anamorphic de&#8209;squeeze options.</span>
+          <span class="kv-val">Stays installed across power cycles and battery swaps and automatically includes SD plugin support. Open <strong>Menu &rarr; Video &rarr; Rec Quality</strong> once after a cold boot to activate your unlocked modes and extra anamorphic de&#8209;squeeze options.</span>
         </div>
         <div class="kv-row">
           <span class="kv-key">Upgrading</span>
-          <span class="kv-val">If you see <strong>Always On is installed</strong>, choose <strong>Update or change setup</strong>. Already on 3.1 with SD support? Only the <a href="downloads/index.html">SD pack</a> needs updating. Older installations can update without uninstalling. Select all the modes you want to keep, then choose <strong>Save to camera</strong>. If plugins have run, select a factory video mode before reconnecting. Turn the camera off, unplug USB-C, empty both card slots and remove the battery for 5 seconds. Reinsert it and reconnect in Service Mode. Stop if the installer reports unknown software or an incomplete save.</span>
+          <span class="kv-val">Already on 3.1 or early 3.1.1 Always On? Only the <a href="downloads/index.html">SD pack</a> needs updating. For 3.0 or earlier Always On, select a factory video mode, wait for card activity to stop, switch off, unplug USB-C, remove both SD cards and remove the battery for 5 seconds. Reinsert the battery, leave both slots empty, reconnect in Service Mode, choose <strong>Update or change setup</strong>, select every mode you want to keep, and choose <strong>Save to camera</strong>. Stop if the installer reports unknown software or an incomplete save.</span>
         </div>
       </div></details>
 <details id="faq-slots"><summary>Which camera slots are shared or replaced?</summary><p class="faq-summary">In NTSC, the extra recording modes use additional slots &mdash; stock 4K 60p stays untouched. In PAL, only optional CinemaScope 50p replaces a stock 4K slot.</p>
@@ -2372,16 +2374,16 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
 <section class="topic"><h2 id="pluginHelp">Plugins &amp; ARIA Log</h2>
 <details id="faq-plugin-settings"><summary>Plugins aren’t showing up — which camera settings do I need?</summary><p>After each cold boot, including a battery swap, open Menu → Video → Rec Quality once with the plugin card inserted. Return to standby. You can leave the recording mode unchanged.</p><p>If LCD View Assist only switches between Vlog_709 and plain log, start the plugins this way first. Leave HDMI View Assist as it is.</p><p>If a tool is still missing, check its settings below.</p><ol><li><strong>Synchro Scan (Fn2):</strong> Set <strong>SS/Gain Operation</strong> to <strong>ANGLE/ISO</strong> and set <strong>Fn2</strong> to <strong>Off (Disable Press and Hold)</strong>. If Fn2 is assigned to anything else, Synchro Scan stays off and hides its Hz badge.</li><li><strong>ARIA Log (My Photo Style 1):</strong> Reset <strong>My Photo Style 1</strong>, set its base to <strong>V-Log</strong>, and press <strong>DISP / Save</strong>. ARIA only activates on My Photo Style 1 with a V-Log base — regular V-Log stays stock (or open for an AREA 14 look).</li><li><strong>False Colour (SET4):</strong> Under V-Log View Assist, load <strong>ARIA_FC.VLT</strong> (for ARIA) or <strong>VLOG_FC.VLT</strong> (for V-Log) into <strong>SET4</strong>, then set LUT Select to <strong>Vlog_709</strong> or SET1–3. Leave LCD and HDMI View Assist <strong>OFF</strong> when shooting finished Print 709 looks.</li></ol><p>Still stuck? Check <a href="#help-sd-slot">SD slot priority</a> or run read-only <a href="diagnostics.html" target="_blank" rel="noopener">Diagnostics ↗</a>.</p></details>
 <details id="help-sd-slot"><summary>Which SD card slot takes priority?</summary><p>The loader checks slot B first. An explicit LIST.TXT there takes priority over slot A. Settings files are also read from B first. A missing setting in a readable file on B does not trigger a search on A. Check both cards. For ARIA Log, set My Photo Style 1 to a V-Log base. ARIA leaves the regular V-Log slot available.</p></details>
-<details id="help-cinelook"><summary>What does the plugin pack include?</summary><p>Gyroflow, False Colour, Synchro Scan and ARIA Log are free and open source. The free AREA 14 camera plugin loads saved looks. The AREA 14 desktop editor is sold separately. Tips are optional. <a href="#customize">View the pack</a>.</p></details>
+<details id="help-cinelook"><summary>What does the plugin pack include?</summary><p>Gyroflow, False Colour, Synchro Scan, ARIA Log and the AREA 14 camera plugin are all free and open source. <a href="area14/index.html">Web AREA 14</a> runs directly in your browser under MIT. Optional tips support maintenance and testing. <a href="#customize">View the pack</a>.</p></details>
 <details id="help-plugin-toggle"><summary>Can I turn off a plugin?</summary><p>Yes. Open <code>S5PLUG/LIST.TXT</code> and add <code>#</code> before the filename. For example, use <code>#ARIA.S5P</code> to disable ARIA Log. Save as plain text, keep the file on the card and follow the restart steps in the <a href="downloads/index.html">installation guide</a>.</p></details>
-<details id="help-plugin-updates"><summary>How do I get updates?</summary><p>Download the latest free pack from the <a href="#customize">Plugins page</a>. Already on 3.1 with Always On and SD support? Back up your card. Replace only S5UCORE.BIN and ARIA.S5P inside S5PLUG. Keep the folder, settings and saved looks. No camera reinstall is needed. If you already have E15, the camera files are identical.</p></details>
+<details id="help-plugin-updates"><summary>How do I get updates?</summary><p>Download the latest free pack from the <a href="#customize">Plugins page</a>. Already on 3.1 or early 3.1.1 Always On? Back up your card and replace <code>S5UCORE.BIN</code> and <code>ARIA.S5P</code> inside <code>S5PLUG</code> (early 3.1.1 cards only need the updated <code>S5UCORE.BIN</code>). Keep the folder, settings and saved looks. No camera reinstall is needed.</p></details>
 <details id="help-existing-plugins"><summary>Can I keep my current plugins?</summary><p>Keep your original card intact. For a fresh install, use the complete pack on a clean card. It does not include any custom files already on your card. Never merge two plugin folders.</p></details>
 <details id="help-shared"><summary>Can I use ARIA Log with other colour plugins?</summary><p>For ARIA Log, set My Photo Style 1 to a V-Log base. ARIA leaves the regular V-Log slot available. Use a different slot for your AREA 14 looks.</p></details>
 <details id="faq-plugins"><summary>How do S5 Plugins and the SDK work?</summary><p class="faq-summary">Plugins are tiny add-on tools (like Gyroflow motion logging, False Color, and Live Synchro Scan) that load straight from your SD card. Once a compatible Always On loader is installed, plugin changes use the SD card.</p>
       <div class="faq-body">
         <div class="kv-row">
           <span class="kv-key">What you need</span>
-          <span class="kv-val">Plugins require <strong>Always On with the 16 KiB SD loader</strong>. Temporary and older video-only installations cannot load them. Switching off alone can leave plugins in RAM. To load changes, switch off, unplug USB-C and remove the battery for 5 seconds. Insert the prepared card, reinsert the battery, switch on and open <strong>Menu → Video → Rec Quality</strong> once. See <a href="#customize">3.1.1 plugin setup</a> or the <a href="#sdk">legacy 2.6 pack</a>.</span>
+          <span class="kv-val">Plugins require <strong>Always On with the 16 KiB SD loader</strong>. Temporary and older video-only installations cannot load them. Switching off alone can leave plugins in RAM. To load changes, switch off, unplug USB-C and remove the battery for 5 seconds. Insert the prepared card, reinsert the battery, switch on and open <strong>Menu → Video → Rec Quality</strong> once. See <a href="#customize">3.1.1 plugin setup</a> or the <a href="#sdk">developer SDK guide</a>.</span>
         </div>
         <div class="kv-row">
           <span class="kv-key">Are they safe?</span>
@@ -2394,22 +2396,15 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
       </div></details>
 </section>
 <section class="topic"><h2 id="area14-help">AREA 14</h2>
-<details id="area14-requirements"><summary>What do I need, and what’s free?</summary>
- <p>Use an original Lumix DC-S5 or DC-S5D on firmware 2.9. Install S5 Unlocker 3.1.1 with Always On and the <a href="#customize">free SD plugin pack</a>. The camera plugin loads saved looks without a computer.</p>
- <p>The <a href="#area14">AREA 14 desktop editor</a> includes one personal lifetime license covering both Apple Silicon Macs and Windows x64 (Beta). The S5II, S5IIX, S9 and Intel Macs are unsupported.</p></details>
-<details id="area14-windows"><summary>What does Windows Beta mean?</summary>
- <p>We tested installation, updates, offline activation, editing and reopening looks in Windows 11 on ARM using x64 emulation. Physical Windows camera control still needs testing. The unsigned installer may trigger a Windows warning.</p>
- <p>For camera control, follow <a href="#faq-windows-zadig">Using a Windows PC</a>. In Zadig, select only the DC-S5 Service Mode device (USB ID 04DA 2370). If that ID is missing, stop. Leave the normal file transfer device unchanged.</p></details>
-<details id="area14-license"><summary>Where do I get my license and how do I activate the app?</summary>
- <p>After payment, stay on the confirmation page. Download the app for your computer and the separate <strong>AREA 14.license</strong> file. Keep a private backup of the file.</p>
- <p>Start AREA 14, choose <strong>Open License</strong> and select <strong>AREA 14.license</strong>. You can now work offline. The license stays on your computer. Only the camera files go on your SD card.</p></details>
-<details id="area14-download"><summary>I paid but can’t find my download. Should I buy again?</summary>
- <p>No. If the page says it’s confirming your order, wait a few seconds and refresh it. If you closed the page, try reopening the tab from your browser history. Search your Downloads folder for <strong>AREA 14.license</strong>.</p>
- <p>Keep your Stripe receipt as proof of purchase. If you still need help, email <a href="mailto:support@rileydeacon.com">support@rileydeacon.com</a> from the address you used at checkout. Keep your receipt, download link and license out of public issue reports.</p></details>
-<details id="area14-activation"><summary>Why won’t the app accept my license?</summary>
- <p>Choose <strong>Open License</strong> and select the original <strong>AREA 14.license</strong> file. A receipt, a .BIN camera look and an editable .area14 project won’t unlock the app. If the file was edited or the download stopped early, download it again from the confirmation page.</p></details>
+<details id="area14-requirements"><summary>What do I need to use AREA 14?</summary>
+ <p>Use an original Lumix DC-S5 or DC-S5D on firmware 2.9 with S5 Unlocker 3.1.1 Always On and the <a href="#customize">free SD plugin pack</a>. The camera plugin loads saved looks without a computer.</p>
+ <p><a href="area14/index.html">Web AREA 14</a> is free and open source (MIT) and runs directly in desktop Chrome or Edge via WebUSB on macOS, Windows, and Linux — no desktop install, account, or license required. Offline editing works in any modern browser. The S5II, S5IIX and S9 are unsupported.</p></details>
+<details id="area14-windows"><summary>Using AREA 14 on Windows or Linux</summary>
+ <p>Web AREA 14 uses the same Service Mode WebUSB connection as S5 Unlocker. On Windows, follow <a href="#faq-windows-zadig">Using a Windows PC</a> and select only the DC-S5 Service Mode device (USB ID <code>04DA 2370</code>) in Zadig. On Linux, add the <a href="#faq-linux-udev">udev rule</a>.</p></details>
+<details id="area14-license"><summary>Do existing packaged desktop downloads and licenses still work?</summary>
+ <p>Yes. Previously downloaded packaged desktop copies of AREA 14 and existing <strong>AREA 14.license</strong> files continue to work offline with no changes. Going forward, <a href="area14/index.html">Web AREA 14</a> runs directly in the browser with no purchase or license file.</p></details>
 <details id="area14-connect"><summary>Why won’t AREA 14 connect to my camera?</summary>
- <p>Use Always On with SD support. Cold boot with the plugin card inserted. Open <strong>Menu → Video → Rec Quality</strong> once, then enter Service Mode. Return to movie standby and choose <strong>Standard</strong>. Connect a USB-C data cable and choose <strong>Connect</strong> in AREA 14.</p>
+ <p>Use Always On with the 3.1.1 plugin card inserted. Cold boot (remove the battery for 5 seconds), open <strong>Menu → Video → Rec Quality</strong> once, then start in Service Mode. Return to movie standby and choose <strong>Standard</strong>. Connect a USB-C data cable and choose <strong>Connect</strong> in AREA 14.</p>
  <p>Still stuck? Check the <a href="#not-showing-up">camera detection checklist</a>.</p></details>
 <details id="area14-save"><summary>Why did my look disappear when I chose End?</summary>
  <p><strong>Reset</strong> clears only one panel. <strong>Stock</strong> previews the normal camera image. Your saved looks stay on the card.</p>
@@ -2434,172 +2429,28 @@ body .supportS5 a:hover,#customize .supportS5 a:not(.cta):hover{background:#ce26
         </div>
         <div class="kv-row">
           <span class="kv-key">Always On mode</span>
-          <span class="kv-val">For normal removal, select a factory video mode. Power off, unplug USB-C, empty both SD slots and take the battery out for 5 seconds to clear loaded plugins. Reconnect in Service Mode with the battery above 50%. Use the released installer, select <strong>Connect camera</strong>, acknowledge the risk and choose <strong>Remove Always On</strong>. Keep USB-C and battery power connected. Open Rec Quality when prompted, click Finish and wait for verified completion. Only then unplug USB-C, switch off and take the battery out for 5 seconds before restarting. If interrupted, follow <a href="#transfer">transfer recovery</a>.</span>
+          <span class="kv-val">For normal removal, select a factory video mode, wait for card activity to stop, switch off, unplug USB-C, remove both SD cards and take the battery out for 5 seconds. Reinsert the battery, leave both slots empty and reconnect in Service Mode with the battery above 50%. Use the released installer, select <strong>Connect camera</strong>, acknowledge the risk and choose <strong>Remove Always On</strong>. Keep USB-C and battery power connected. Open Rec Quality when prompted, click Finish and wait for verified completion. Only then unplug USB-C, switch off and take the battery out for 5 seconds before restarting. If interrupted, follow <a href="#transfer">transfer recovery</a>.</span>
         </div>
       </div></details>
 </section>
 <section class="topic"><h2>Advanced &amp; developers</h2>
-<details id="sdkGuide"><summary>Legacy plugin pack (v2.6) and developer SDK</summary><p>For 3.1.1, use <a href="#customize">plugin setup</a>. The public 2.6 pack below contains Gyroflow, False Color and Synchro Scan. Keep it separate from the 3.1.1 download. ARIA Log requires a compatible runtime. The free SDK describes API 1.1. The public 2.6 runtime provides API 1.2. Advanced colour controls require the appropriate 1.3 build. <a href="#faq">FAQ</a> · <a href="#unlock">Installer</a></p><!-- Plain-English Explainer -->
-  <div class="card-list">
-    <div class="card">
-      <h2>How S5 Plugins Work</h2>
-      <p class="card-summary">
-        <strong>What counts as a cold boot?</strong> Switching off and on can leave plugins in RAM. After any transfer and card activity finish, switch off, unplug USB-C and remove the battery for 5 seconds. Insert the card you want to use, reinsert the battery and turn the camera on. Repeat after changing plugins or looks.<br><br>With the compatible Always On loader installed, you can add or disable plugins on the SD card without reinstalling Always On.
-      </p>
-      <div class="card-body">
-        <div class="kv-row">
-          <div class="kv-key">How they load</div>
-          <div class="kv-val">
-            <p>After a cold boot, open <strong>Menu → Video → Rec Quality</strong> once. The loader reads <code>S5U.BIN</code> and the <code>S5PLUG</code> folder from your SD card into temporary memory (RAM).</p>
-          </div>
+<details id="sdkGuide"><summary>Developer SDK and community plugins</summary>
+  <p>Write custom C plugins for the released 3.1.1 runtime (<code>sdk/s5p_abi.h</code>) or experiment with the draft v3.5 SDK (<code>labs/sdk/</code>). Plugins build on macOS (Xcode CLT) and Linux or Windows (<code>arm-none-eabi-gcc</code> or LLVM <code>clang</code> + <code>ld.lld</code>). Independent plugins are published from their authors’ own repositories and can be linked from the <a href="https://github.com/rileydeacon/s5-unlocker/tree/main/community" target="_blank" rel="noopener">community directory</a>. Native plugins share camera RAM — only run code you trust.</p>
+  <div class="kv-row">
+    <div class="kv-key">Quick plugin build</div>
+    <div class="kv-val">
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>Shell · macOS, Linux or Windows</span>
+          <button class="copy-btn" type="button" id="copyBuildBtn">Copy</button>
         </div>
-        <div class="kv-row">
-          <div class="kv-key">Are they safe?</div>
-          <div class="kv-val">
-            <p>Official plugins run in RAM. Removing a card does not stop an already loaded plugin. Follow the <a href="#plugins">plugin reset steps</a> before changing Always On.</p>
-            <p>Because plugins run directly on the camera, only install third-party <code>.S5P</code> files from developers you trust (or build them from open-source code).</p>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">Swapping SD cards</div>
-          <div class="kv-val">
-            <p>Either slot can load plugins. Slot 2 (B) is checked first. An explicit <code>LIST.TXT</code> on B takes priority over Slot 1 (A), even if every plugin is disabled.</p>
-            <p>Wait for card activity to stop before changing media. The public pack keeps loaded plugins in RAM so Gyroflow can save <code>.gcsv</code> files with clips on the new card. Keep a plugin card in Slot 2 while changing media in Slot 1, or prepare each card for the next cold boot. Keep settings consistent across cards because configuration files are also checked on B first.</p>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">Requirements</div>
-          <div class="kv-val">
-            <p>Panasonic Lumix <strong>DC-S5</strong> or <strong>DC-S5D</strong> (Firmware 2.9) with <strong>S5 Unlocker v2.6</strong> (or v2.4/v2.5) installed in <strong>Always On Mode</strong>. <em>(Plugins do not work in Temporary Mode.)</em></p>
-          </div>
-        </div>
+        <p id="copyBuildStatus" role="status"></p>
+        <pre id="buildCmd" tabindex="0">python3 -B sdk/pack_s5p.py source/v3/plugins/synchro.c --name synchro --flags 0x11 --out .build/SYNCHRO.S5P</pre>
       </div>
     </div>
   </div>
-
-  <!-- Official Plugins v2.6 Pack -->
-  <div class="section-label">Official Add-On Pack · v2.6</div>
-  <div class="card-list">
-    <div class="card">
-      <h2>S5 Plugins v2.6 <span class="pill">SD Card Pack</span></h2>
-      <p class="card-summary">
-        Three ready-to-use filmmaker tools tested on hardware. Copy them to your SD card and shoot. No camera reflash required.
-      </p>
-      <div class="card-body">
-        <div class="kv-row">
-          <div class="kv-key">Live Synchro Scan</div>
-          <div class="kv-val">
-            <p><code>SYNCHRO.S5P</code> gives you live <strong>±0.1 Hz</strong> shutter fine-tuning right in <strong>ANGLE/ISO</strong> mode, keeping proper ISO values on screen.</p>
-            <p>Auto-detects your active frame rate (including True 24p Open Gate at 48.0Hz and True 48p at 96.0Hz), adjusts live with the rear shutter wheel in standby or while recording, clears the EVF MF icon cleanly (v1.1.0), and turns off cleanly in <strong>SEC/ISO</strong>.</p>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">Gyroflow Stabilization</div>
-          <div class="kv-val">
-            <p><code>GYROFLOW.S5P</code> saves a matching <code>.gcsv</code> motion file next to every video clip for Gyroflow.</p>
-            <p>Zero impact on IBIS, OIS, or recording. <strong>30-minute sidecar file size limit</strong> (does not impact video recording time).</p>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">1-Tap False Color</div>
-          <div class="kv-val">
-            <p><code>FALSECLR.S5P</code> + <code>VLOG_FC.VLT</code> turns your V-Log View Assist Fn button into an instant toggle between Rec.709 and calibrated V-Log False Color.</p>
-            <p><strong>LCD-only.</strong> HDMI output and Playback stay completely clean.</p>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">1-Minute Setup</div>
-          <div class="kv-val">
-            <ol class="steps">
-              <li>For a fresh setup, unzip the public pack and copy <code>S5U.BIN</code>, <code>S5PLUG/</code> (keep <code>S5UCORE.BIN</code> inside), and <code>VLOG_FC.VLT</code> to the root of your SD card. Back up existing files and review conflicts before merging an update.</li>
-              <li>With USB-C disconnected, switch off and remove the battery for 5 seconds. Insert the SD card, replace the battery and switch on. Open <strong>Menu → Video → Rec Quality</strong> once. Set <strong>SS/Gain Operation → ANGLE/ISO</strong> to use Synchro Scan.</li>
-              <li>One-time False Color step: open <strong>V-Log View Assist → Read LUT File → VLOG_FC.VLT → SET4</strong>, then set <strong>LUT Select</strong> back to <strong>Vlog_709</strong>.</li>
-            </ol>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">False Color Key</div>
-          <div class="kv-val">
-            <div class="swatch-grid">
-              <span class="swatch-item"><span class="swatch" style="background:#5a2ca0;"></span>Shadows</span>
-              <span class="swatch-item"><span class="swatch" style="background:#2fa84f;"></span>18% Gray</span>
-              <span class="swatch-item"><span class="swatch" style="background:#e67ea3;"></span>Skin Tones</span>
-              <span class="swatch-item"><span class="swatch" style="background:#e8c538;"></span>Highlights</span>
-              <span class="swatch-item"><span class="swatch" style="background:#d62b2b;"></span>Clipping</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="btn-row">
-        <a class="btn-primary" target="_blank" rel="noopener" href="https://github.com/rileydeacon/s5-unlocker/releases/download/v2.6/S5_Plugins_v2.6.zip">Download S5_Plugins_v2.6.zip</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Open Framework & Developer SDK -->
-  <div class="section-label">For Developers · Open Framework (API v1.1)</div>
-  <div class="card-list">
-    <div class="card">
-      <h2>Build &amp; Share Your Own Plugins</h2>
-      <p class="card-summary">
-        S5 Unlocker is an open platform. Write a small C plugin, compile it into an <code>.S5P</code> file, and share it. No modifying <code>S5U.BIN</code> and no raw firmware addresses needed.
-      </p>
-      <div class="card-body">
-        <div class="kv-row">
-          <div class="kv-key">Custom Naming</div>
-          <div class="kv-val">
-            <p>Use a simple filename such as <code>MYTOOL.S5P</code> and list it in <code>S5PLUG/LIST.TXT</code>, one filename per line.</p>
-            <p>Add <code>#</code> in front of a line to disable a plugin without deleting it. Keep <code>S5UCORE.BIN</code> inside <code>S5PLUG/</code>. Keep the list within 512 bytes including comments, with at most eight selected plugins. An absent list can trigger catalog loading. The legacy catalog cannot discover <code>ARIA.S5P</code>.</p>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">1-Command Build</div>
-          <div class="kv-val">
-            <div class="code-wrap">
-              <div class="code-bar">
-                <span>Shell · macOS Xcode CLT</span>
-                <button class="copy-btn" type="button" id="copyBuildBtn">Copy</button>
-              </div>
-              <p id="copyBuildStatus" role="status"></p>
-              <pre id="buildCmd" tabindex="0">python3 pack_s5p.py examples/synchro.c --name synchro --flags 0x11 --out SYNCHRO.S5P</pre>
-            </div>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">Available in API v1.1</div>
-          <div class="kv-val">
-            <ul class="clean-list">
-              <li><strong>Lifecycle &amp; OSD hooks:</strong> standby (50 Hz), record start/frame/stop, and synchronous flicker-free <code>on_osd_paint</code> overlays (auto-hidden in Menus &amp; Playback).</li>
-              <li><strong>Exposure, Shutter &amp; Dual ISO:</strong> 0.1 Hz Synchro Scan (<code>set_shutter_synchro</code>), manual Dual Native ISO lock, live ISO/shutter/angle dials, and exact frame rate.</li>
-              <li><strong>Telemetry &amp; 500 Hz IMU:</strong> passive gyro/accel stream, lens focal length &amp; focus position, CMOS/body temperatures, battery voltage, and L/R audio dBFS meters.</li>
-              <li><strong>SD storage &amp; Display:</strong> automatic clip sidecar writer, <code>.TXT</code> config reader, V-Log View Assist hook, and <code>.VLT</code> display LUT loader.</li>
-            </ul>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">Limits &amp; Guardrails</div>
-          <div class="kv-val">
-            <ul class="clean-list">
-              <li><strong>Volatile RAM only:</strong> no flash writes, CRC-32 + ABI verified before load.</li>
-              <li><strong>Footprint:</strong> freestanding C (no <code>libc</code>/<code>malloc</code>), <strong>64 KiB</strong> shared plugin arena on v1.1 Stage-2, up to 8 plugins.</li>
-              <li><strong>Hardware wall:</strong> the S5's 3D LUT chip sits after the video encoder, so 3D LUTs cannot be baked into recorded video.</li>
-              <li><strong>Not yet in API v1.1:</strong> electronic lens focus motor drive and raw button/dial event interception.</li>
-            </ul>
-          </div>
-        </div>
-        <div class="kv-row">
-          <div class="kv-key">Third-Party Plugins</div>
-          <div class="kv-val">
-            The SDK is open for anyone to build and distribute their own <code>.S5P</code> plugins on their own repositories. To keep S5 Unlocker lean and verified, this project only ships and maintains official plugins &mdash; third-party plugins are not reviewed, hosted, or listed here.
-          </div>
-        </div>
-      </div>
-      <div class="btn-row">
-        <a class="btn-secondary" target="_blank" rel="noopener" href="https://github.com/rileydeacon/s5-unlocker/tree/main/sdk">Browse Plugin SDK &amp; Examples</a>
-        <a class="btn-secondary" target="_blank" rel="noopener" href="https://github.com/rileydeacon/s5-unlocker/issues">Request an API Feature</a>
-      </div>
-    </div>
-  </div></details>
+  <p><a href="https://github.com/rileydeacon/s5-unlocker/tree/main/sdk" target="_blank" rel="noopener">Browse Plugin SDK ↗</a> · <a href="https://github.com/rileydeacon/s5-unlocker/tree/main/community" target="_blank" rel="noopener">Community Directory ↗</a> · <a href="https://github.com/rileydeacon/s5-unlocker/tree/main/labs" target="_blank" rel="noopener">S5 Labs ↗</a></p>
+</details>
  <details class="setupReport" id="help-activity"><summary>Installer settings and activity log</summary><p>This session log contains no device identifiers.</p><pre id="reportText"></pre><button type="button" id="reportSave">Save report</button></details>
 </section>
 
@@ -5039,7 +4890,6 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
     $('btnSwitchToPersistent').disabled = !ok;
     $('btnInstallFlash').disabled = !ok || ramSession !== null || !valid.valid || !$('ackInstallFlash').checked;
     $('btnUninstallFlash').disabled = !ok || !$('ackUninstallFlash').checked;
-    $('btnForceUninstallFlash').disabled = !ok || !$('ackUninstallFlash').checked;
     $('btnChangePermOptions').disabled = !ok;
     $('btnVerify').disabled = !usb.opened || busy || commitPhase !== 'armed';
     $('btnCancelCommit').disabled = !usb.opened || busy || commitPhase !== 'armed';
@@ -5061,7 +4911,6 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
     for (const id of views) $(id).hidden = (id !== view);
     $('btnDoneStartOverRam').classList.add('hidden');
     $('btnForceRestoreRam').classList.add('hidden');
-    $('btnForceUninstallFlash').classList.add('hidden');
     $('donePersistent').hidden = true;
     pendingForceSwitch = false;
     const cls = statusCls !== undefined ? statusCls
@@ -5173,7 +5022,7 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
     openLogBar();
     showRecovery(
       'Cold boot without SD cards',
-      'SD plugins are currently running on your camera, so it cannot be changed or uninstalled safely right now. Turn the camera off, unplug USB-C, take out any SD cards from both slots, and remove the battery for 5 seconds. Then turn the camera back on in Service Mode with no plugin card inside, plug USB-C back in, and click Recheck camera.',
+      'SD plugins are currently running on your camera, so it cannot be changed or uninstalled safely right now. Select a factory video mode, wait for card activity to stop, switch off, unplug USB-C, remove both SD cards and remove the battery for 5 seconds. Reinsert the battery, leave both slots empty, start in Service Mode, plug USB-C back in, and click Recheck camera.',
       'Cold boot'
     );
   }
@@ -5231,7 +5080,7 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
           ? 'Your Lumix S5 / S5D (Firmware 2.9) is compatible and has a Temporary unlock active. Take the battery out for 5 seconds to return to normal.'
           : 'Your Lumix S5 / S5D (Firmware 2.9) is compatible and ready.');
       if (pluginState.active) {
-        statusTxt += ' SD plugins are currently running on your camera \u2014 turn off the camera, take out the plugin SD card, and remove the battery for 5 seconds before making changes.';
+        statusTxt += ' SD plugins are currently running on your camera \u2014 select a factory video mode, wait for card activity to stop, switch off, unplug USB-C, remove both SD cards and remove the battery for 5 seconds before making changes.';
       }
       setHint('waitingHint', statusTxt, false);
       setStatus('Compatible', 'ready');
@@ -5598,7 +5447,7 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
         return;
       }
       const dm = await usb.readU32(C.DIRTY_MARKER_ADDR);
-      if (Pb2Builder.isDirtyMarker(dm)) throw makeErr('Dirty marker set before staging', 'A previous save did not finish cleanly. Take the battery out for 5 seconds and reconnect.');
+      if (Pb2Builder.isDirtyMarker(dm)) throw makeErr('Dirty marker set before staging', 'A previous save did not finish cleanly. Wait for camera activity to stop, then take the battery out for 5 seconds and reconnect.');
       const recFlags0 = await usb.readHalf(C.REC_FLAGS_ADDR);
       if (recFlags0 & 0x0006) throw makeErr('Recording active before flash stage', 'Stop recording on your camera first.');
 
@@ -5905,7 +5754,7 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
 
   async function isUnlockedQidActive(hintId, forceBtnId) {
     if (qidChecking) return true;
-    $(forceBtnId).classList.add('hidden');
+    if (forceBtnId) $(forceBtnId).classList.add('hidden');
     if (!usb.opened || busy) return true;
     qidChecking = true; updateActionButtons();
     try {
@@ -5913,10 +5762,12 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
       if (Pb2Builder.UNLOCKED_QIDS.has(qid)) {
         setHint(
           hintId,
-          'Your camera is currently set to an unlocked video mode. On your camera, open Menu \u2192 Video \u2192 Rec Quality and pick any factory mode (like 4K 24p or 1080p), then click Remove again \u2014 or click Remove anyway.',
+          forceBtnId
+            ? 'Your camera is currently set to an unlocked video mode. On your camera, open Menu \u2192 Video \u2192 Rec Quality and pick any factory mode (like 4K 24p or 1080p), then click Remove again \u2014 or click Remove anyway.'
+            : 'Your camera is currently set to an unlocked video mode. Before removing Always On, open Menu \u2192 Video \u2192 Rec Quality, select a factory mode (like 4K 24p or 1080p), wait for card activity to stop, switch off, unplug USB-C, remove both SD cards and remove the battery for 5 seconds, then reconnect in Service Mode with both slots empty.',
           true
         );
-        $(forceBtnId).classList.remove('hidden');
+        if (forceBtnId) $(forceBtnId).classList.remove('hidden');
         return true;
       }
     } catch (e) {
@@ -5955,12 +5806,7 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
     'install', 'readyProgWrap', 'readyProgBar'
   );
   $('btnUninstallFlash').onclick = async () => {
-    if (await isUnlockedQidActive('armedNote', 'btnForceUninstallFlash')) return;
-    return stageAndArm(Pb2Builder.makeStockPb216k(), 'uninstall', 'armedProgWrap', 'armedProgBar');
-  };
-  $('btnForceUninstallFlash').onclick = () => {
-    $('btnForceUninstallFlash').classList.add('hidden');
-    setHint('armedNote', '');
+    if (await isUnlockedQidActive('armedNote', null)) return;
     return stageAndArm(Pb2Builder.makeStockPb216k(), 'uninstall', 'armedProgWrap', 'armedProgBar');
   };
   $('btnSwitchToPersistent').onclick = async () => {
@@ -5996,7 +5842,6 @@ if (typeof module !== 'undefined') module.exports = WebUsbTransport;
       pendingImg = null; pendingAction = ''; pendingRamMeta = null; pending = null;
       commitPhase = 'idle'; ramMutating = false; ramSession = null; switchToPersistentAfterRestore = false; pendingForceSwitch = false;
       $('btnForceRestoreRam').classList.add('hidden');
-      $('btnForceUninstallFlash').classList.add('hidden');
       if (interrupted) {
         flashDirty = true;
         showRecovery(

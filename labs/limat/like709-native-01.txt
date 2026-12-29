@@ -1,0 +1,11 @@
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+before input=0 built=0 active=0 compact=1 request=1 RAM/HW=4/4 enable=0010/0010 c2=0000/0000
+preflight      RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+native input=1 built=0 active=1 compact=1 request=1 RAM/HW=4/4 enable=0011/0011 c2=0000/0000
+native input=1 built=0 active=1 compact=1 request=1 RAM/HW=4/4 enable=0011/0011 c2=0000/0000
+restore input=0 built=0 active=0 compact=1 request=1 RAM/HW=4/4 enable=0010/0010 c2=0000/0000
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+restore input=0 built=0 active=0 compact=1 request=1 RAM/HW=4/4 enable=0010/0010 c2=0000/0000
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+Stopped before sustained colour. Restored twice.

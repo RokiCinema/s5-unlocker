@@ -1,0 +1,8 @@
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+baseline       RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match
+Like709 1 selector=10 bit4=1 cal=0 active=0 compact=1 request=1 shadow=4 hw=4 ctrl=0010
+Like709 2 selector=10 bit4=1 cal=0 active=0 compact=1 request=1 shadow=4 hw=4 ctrl=0010
+Like709 3 selector=10 bit4=1 cal=0 active=0 compact=1 request=1 shadow=4 hw=4 ctrl=0010
+Like709 4 selector=10 bit4=1 cal=0 active=0 compact=1 request=1 shadow=4 hw=4 ctrl=0010
+Like709 5 selector=10 bit4=1 cal=0 active=0 compact=1 request=1 shadow=4 hw=4 ctrl=0010
+final          RAM/HW bypass 4/4  control 0010/0010  c2 0000/0000  match

@@ -14,7 +14,7 @@ From the repository root, run `python3 -B verify.py` with Python 3.9+, Node 24 (
 
 | Extra option | Additional checks | Requirements |
 | --- | --- | --- |
-| `--mac` | Byte-identical rebuild of all 3.1.1 archives and camera binaries, plugin examples, and LIMAT C/ASan/UBSan tests | Reference Mac with Xcode 27.3 (27C47) and system Python 3.9.6 |
+| `--mac` | Rebuild all 3.1.1 camera binaries and archives, compile plugin examples, and run LIMAT C/ASan/UBSan tests | macOS with Xcode Command Line Tools |
 | `--arm` | Experimental v3.5 SDK ARM replay | macOS, Xcode CLT, and `unicorn==2.1.4` |
 
 These checks use synthetic inputs or repository fixtures. No camera, mounted card, firmware dump, or network access is required.

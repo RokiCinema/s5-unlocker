@@ -16,7 +16,7 @@ python3 -B sdk/pack_s5p.py source/v3/plugins/synchro.c --name synchro --flags 0x
 
 `sdk/pack_s5p.py` and `source/build.py` support three ARMv7-R Thumb-2 toolchains (`--toolchain auto|macos|gcc|llvm`):
 
-- **macOS (`macos`, reference build)**: Xcode tools (`xcrun clang` + `xcrun ld`). Selected automatically on macOS. Xcode 27.3 (27C47) reproduces the 3.1.1 camera binaries byte-for-byte. Other compiler versions can produce different bytes.
+- **macOS (`macos`, reference build)**: Xcode Command Line Tools (`xcrun clang` + `xcrun ld`). Selected automatically on macOS; exact byte-for-byte reproduction of the shipped 3.1.1 binaries depends on compiler version.
 - **Linux / Windows (`gcc`, alternative ELF build)**: `arm-none-eabi-gcc` + `arm-none-eabi-ld` (GNU Arm Embedded Toolchain, links with a tiny freestanding `memcpy`/`memset`/`memmove` shim for aggregate copies).
 - **Linux / Windows (`llvm`, alternative ELF build)**: `clang --target=armv7r-none-eabi` + `ld.lld`.
 

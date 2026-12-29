@@ -1,12 +1,14 @@
 """Check the source tree without opening a camera, a card or a browser."""
 import argparse
 import hashlib
+from io import BytesIO
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 from zipfile import ZipFile
+from tools.rebuild_downloads import PACK, SITE, package_downloads
 
 ROOT = Path(__file__).resolve().parent
 PY = (sys.executable, '-B')
@@ -22,6 +24,19 @@ def portable():
         if hashlib.sha256((ROOT / 'docs' / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f'Failed release checksum for {name}')
     print('PASS stable download checksums', flush=True)
+
+    # Check the actual release on every platform, regardless of compiler or ZIP compression.
+    pack = (SITE / PACK).read_bytes()
+    if hashlib.sha256(pack).hexdigest() != 'a3b82bfcfba8dc816f57bb21031346fd9d97b15a4dc1e8249bcf7c606429361e':
+        raise ValueError('Camera pack differs from the 3.1.1 release')
+    for name, data in package_downloads(pack).items():
+        if name == PACK:
+            continue
+        with ZipFile(SITE / name) as actual, ZipFile(BytesIO(data)) as expected:
+            if actual.namelist() != expected.namelist() or any(
+                    actual.read(f) != expected.read(f) for f in expected.namelist()):
+                raise ValueError(f'{name} contents differ from the source tree')
+    print('PASS original 3.1.1 pack and all offline and source archive members', flush=True)
 
     # Ensure single canonical SDK headers (no stale duplicates in source/v3/plugins or labs/plugins/cinename)
     for rel in ('source/v3/plugins/s5p_abi.h', 'source/v3/plugins/pack_s5p.py', 'source/v3/plugins/colour.h',

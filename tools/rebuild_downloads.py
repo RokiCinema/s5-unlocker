@@ -77,13 +77,16 @@ def build():
         name = plugin + '.S5P'
         pack['S5PLUG/' + name] = (compiled / name).read_bytes()
     pack.update(generate_vlts())
+    return package_downloads(archive(pack))
 
+
+def package_downloads(camera_pack):
     src = {
         (Path(folder) / name).as_posix(): (ROOT / folder / name).read_bytes()
         for folder, names in INPUTS.items()
         for name in names.split()
     }
-    results = {PACK: archive(pack), SOURCE: archive(src)}
+    results = {PACK: camera_pack, SOURCE: archive(src)}
     web = {name: (SITE / name).read_bytes() for name in WEB}
     # The offline archive omits links to its own enclosing ZIP and the separate camera-source ZIP.
     dl_page = 'downloads/index.html'

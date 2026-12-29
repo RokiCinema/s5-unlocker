@@ -16,6 +16,16 @@ PACK = PUB / 'docs/downloads/S5-Plugin-Pack.zip'
 
 S5P_CAP_V35_EXT = 1 << 14
 
+# xcrun nm -n stage2.macho from the byte-identical 3.1.1 reference build.
+# Never use another compiler's symbol addresses with the shipped image.
+RELEASE_SYMBOLS = {
+    's5u_register_bank': 0x07EE8A2A, 's5u_stage_look': 0x07EE99BA,
+    's5u_finish_looks': 0x07EE9A2A, 's5p_host_init': 0x07EEC3D8,
+    's5p_host_probe_sd': 0x07EEC87A, 's5p_dispatch_standby_tick': 0x07EECAF4,
+    's5p_dispatch_rec_start': 0x07EECB22, 's5p_dispatch_rec_frame': 0x07EECB50,
+    's5p_dispatch_rec_stop': 0x07EECB7E, 's5p_dispatch_osd_paint': 0x07EECBAC,
+}
+
 
 def synthetic_look():
     nodes = struct.pack('<1458I', *(0x10000 + j for j in range(1458)))
@@ -147,9 +157,14 @@ def compile_all(tmp):
                    if len(parts := line.split()) == 3 and parts[1] in ('t', 'T', 's', 'S')}
         return data, symbols
 
-    original = link()
-    assert original[0] == shipped, 'stock rebuild differs'
-    print('3.1.1 core reproduced byte-for-byte', sha(shipped))
+    assert sha(shipped) == '1446672d963d088c2190798597290e147bf964f4ad01ebe3b75690d520898fe5'
+    original = shipped, RELEASE_SYMBOLS
+    rebuilt, symbols = link()
+    if rebuilt == shipped:
+        assert all(symbols[k] == v for k, v in RELEASE_SYMBOLS.items())
+        print('3.1.1 core reproduced byte-for-byte', sha(shipped))
+    else:
+        print('Local build differs. Replaying the pinned 3.1.1 release', sha(shipped))
     prototype(root)
     trial = link()
     print('v3.5 core', sha(trial[0]), 'payload', len(trial[0]) - 64,

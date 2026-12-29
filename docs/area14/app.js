@@ -1,15 +1,18 @@
 // Only this versioned preview page accepts writes. No arbitrary address commands.
-const PAGE=0x07eedc00,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PAGE=0x07eedc00,BULK_IN_PKT=512,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const sum=b=>b.slice(1,14).reduce((x,y)=>(x+y)&255,0);
 function timed(p){let id;return Promise.race([p,new Promise((_,fail)=>id=setTimeout(()=>fail(Error('USB timeout')),4000))]).finally(()=>clearTimeout(id))}
 class B16Camera {
  constructor(device){this.dev=device}
  async open(){
   const d=this.dev;
-  await timed(d.open());if(!d.configuration)await timed(d.selectConfiguration(d.configurations[0].configurationValue));
+  if(d.opened&&!this.openedOnce)await timed(d.close()).catch(()=>{});
+  await timed(d.open());this.openedOnce=true;
+  if(!d.configuration)await timed(d.selectConfiguration(d.configurations[0].configurationValue));
   const intf=d.configuration.interfaces.find(i=>['in','out'].every(x=>i.alternate.endpoints.some(e=>e.type==='bulk'&&e.direction===x)));
   check(intf,'No compatible USB interface');
-  await timed(d.claimInterface(intf.interfaceNumber));
+  this.intf=intf.interfaceNumber;
+  await timed(d.claimInterface(this.intf));
   for(let e of intf.alternate.endpoints)if(e.type==='bulk')this[e.direction]=e.endpointNumber;
   check(await this.read(0x8647f5dc)===0x434d&&await this.read(0x8647f5de)===0x3038,'DC-S5 identity mismatch');
   await this.signature();
@@ -43,8 +46,9 @@ class B16Camera {
   check(!this.closed&&!(a&1)&&((!write&&[0x8647f5dc,0x8647f5de].includes(a))||
         (offset>=0&&offset<544&&(!write||[12,18,20,22].includes(offset)||offset>=32))),'Blocked USB request');b.set([8,0,255,write?156:155]);v.setUint32(4,a,true);if(write)v.setUint16(8,x,true);b[14]=sum(b);
   async function prepare(index){check((await timed(d.controlTransferOut({requestType:'vendor',recipient:'device',request:0,value:0,index}))).status==='ok')}
-  const receive=async n=>{await prepare(1);const r=await timed(d.transferIn(this.in,n));check(r.status==='ok'&&r.data.byteLength===n);return new Uint8Array(r.data.buffer,r.data.byteOffset,n)};
-  await prepare(0);let tx=await timed(d.transferOut(this.out,b));check(tx.status==='ok'&&tx.bytesWritten===16);
+  const clear=async(dir,ep)=>{if(typeof d.clearHalt==='function')await timed(d.clearHalt(dir,ep)).catch(()=>{})};
+  const receive=async n=>{await prepare(1);const r=await timed(d.transferIn(this.in,BULK_IN_PKT));if(r.status==='stall')await clear('in',this.in);check(r.status==='ok'&&r.data.byteLength===n);return new Uint8Array(r.data.buffer,r.data.byteOffset,n)};
+  await prepare(0);let tx=await timed(d.transferOut(this.out,b));if(tx.status==='stall')await clear('out',this.out);check(tx.status==='ok'&&tx.bytesWritten===16);
   let t=(await receive(1))[0];check(t===8||(write&&t===1));
   const r=await receive(16);check(!r[15]&&sum(r)===r[14]&&(write||r[3]===54),'Bad camera reply');
   return r[4]+256*r[5];
@@ -123,7 +127,10 @@ class B16Camera {
  }
  async close(){
   this.closed=true;
-  if(this.dev.opened)await timed(this.dev.close()).catch(()=>{});
+  if(this.dev.opened){
+   if(this.intf!==undefined&&typeof this.dev.releaseInterface==='function')await timed(this.dev.releaseInterface(this.intf)).catch(()=>{});
+   await timed(this.dev.close()).catch(()=>{});
+  }
  }
 }
 
@@ -521,6 +528,9 @@ window.addEventListener('pagehide', () => {
   if (camera) { const c = camera; camera = null; pending = undefined; c.close(); }
 });
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+navigator.usb?.addEventListener?.('disconnect', e => {
+  if (camera && e.device === camera.dev) disconnect(camera, Error('Camera disconnected'));
+});
 
 async function disconnect(c, error) {
   c.endError = error;
@@ -595,7 +605,7 @@ async function openCameraWithRecovery(c) {
 
 $('connect').onclick = async () => {
   if (camera) { ending = true; pending = undefined; freeze(true); $('status').textContent = 'Restoring'; pump(); return; }
-  if (!navigator.usb) { $('msg').textContent = 'Open in desktop Chrome or Edge with WebUSB to connect (offline editing works here without USB)'; return; }
+  if (!navigator.usb) { $('msg').textContent = 'Open in Chrome or Edge on desktop or Android with WebUSB to connect (offline editing works here without USB)'; return; }
   freeze(true); $('msg').textContent = ''; $('status').textContent = 'Connecting';
   let c;
   try {
@@ -931,7 +941,7 @@ function installCurves() {
   };
   function closest(e) {
     const [px,py]=local(e), {X,Y}=curveBox;
-    let best=11, index=-1;
+    let best=e.pointerType==='touch'?24:11, index=-1;
     pointSets()[channel].forEach(([x,y],i)=>{
       const d=Math.hypot(px-X(x),py-Y(y));
       if (d<best) { best=d; index=i; }

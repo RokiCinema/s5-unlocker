@@ -42,6 +42,9 @@ def test_static_integrity() -> None:
         assert "__TAURI_INTERNALS__" not in text, f"{label} still references Tauri internals"
         assert "license_info" not in text, f"{label} still references legacy license check"
     assert "navigator.usb" in app and "0x0109" in app
+    assert "BULK_IN_PKT=512" in app and "addEventListener?.('disconnect'" in app
+    assert "body.desktop-app" not in css and "overflow: hidden" not in css
+    assert "@media (max-width: 960px)" in css and "@media (pointer: coarse)" in css
     print("PASS Web AREA 14 static HTML/CSS/JS integrity")
 
 

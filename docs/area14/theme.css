@@ -213,40 +213,6 @@ svg text{font:16px VT323,monospace}
 [hidden]{display:none!important}
 
 .row label[for="rprotect"]{font-size:17px;white-space:nowrap}
-/* Desktop window chrome adjustments (macOS overlay traffic lights + drag region). */
-body.desktop-app header {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--toolbar-height) / 2);
-  width: max(100%, 1440px);
-  min-height: 0;
-  height: calc(var(--toolbar-height) / var(--toolbar-scale, 1));
-  padding: 0 28px;
-  transform: translate(-50%, -50%) scale(var(--toolbar-scale, 1));
-  user-select: none;
-  -webkit-user-select: none;
-}
-body.desktop-mac header {
-  /* AppKit positions the window buttons in points, independently of zoom. */
-  padding-left: calc(96px / var(--toolbar-scale, 1));
-}
-body.desktop-app #brand { white-space: nowrap; }
-body.desktop-app header button {
-  -webkit-app-region: no-drag;
-}
-/* Leave room for a fallback font during loading and at the minimum width. */
-body.desktop-app .row {
-  grid-template-columns: max(126px, 13ch) minmax(0, 1fr) max(56px, 5.6ch);
-  height: auto;
-  min-height: 26px;
-}
-body.desktop-app .row label { line-height: 1.1; overflow-wrap: anywhere; }
-body.desktop-app .row label[for="rprotect"] { white-space: normal; }
-body.desktop-app .row input[type=number] { padding-inline: 1px; min-width: 0; }
-body.desktop-app #rampBox:after { white-space: pre-wrap; }
-/* Keep the compiled camera export distinct from the default editable export. */
-body.desktop-app #cameraBin { font-size: 18px; color: var(--dim); }
-body.desktop-app #cameraBin:hover { color: #000; }
 #raw:focus-visible { outline: 1px solid var(--dim); }
 #stage0 .inline:has(#curveMode) { flex-wrap: nowrap; gap: 3px; }
 #curveMode { margin-left: 6px; }
@@ -289,38 +255,37 @@ body.desktop-app #cameraBin:hover { color: #000; }
 #fineMode { margin-left: 4px; color: var(--dim); }
 #fineMode[aria-pressed=true] { background:var(--lit); color:#000; }
 
-/* The toolbar stays on the window button centreline. Only the workspace
-   below it shrinks to fit expanded panels, messages and the footer. */
-html, body.desktop-app { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
-body.desktop-app { position: fixed; inset: 0; }
-body.desktop-app main {
-  --toolbar-height: 48px;
-  position: relative;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  padding: var(--toolbar-height) 0 0;
-}
-#editorSurface {
-  position: relative;
-  left: 50%;
-  width: 1440px;
-  padding: 0 28px;
-  transform-origin: top center;
-  transform: translateX(-50%) scale(var(--editor-scale, 1));
-}
-body.desktop-app section { padding-inline: 23px; }
-body.desktop-app #stage0 { padding-left: 0; }
-body.desktop-app #stage2 { padding-right: 0; }
-body.desktop-app .plot, body.desktop-app #stage0 .visual:not(#wheels) { height: 192px; }
-body.desktop-app #msg { overflow-wrap: anywhere; }
-body.desktop-app #current { min-width: 0; overflow-wrap: anywhere; }
+#editorSurface { width: 100%; }
+#msg, #current { min-width: 0; overflow-wrap: anywhere; }
 a.nav-home {
-  font: 500 11px/1 var(--sans);
-  color: var(--soft);
+  font-size: 17px;
+  color: var(--dim);
   text-decoration: none;
-  padding: 5px 8px;
+  padding: 4px 6px;
   border: 1px solid transparent;
-  border-radius: 3px;
 }
-a.nav-home:hover { color: var(--ink); border-color: var(--line); }
+a.nav-home:hover { color: var(--lit); border-color: var(--line); }
+
+/* Responsive layout for phones, tablets, and narrow laptops (including Android Chrome WebUSB). */
+@media (max-width: 960px) {
+  main { width: 100%; padding: 0 14px 28px; }
+  header, nav { gap: 8px 10px; }
+  #desk { grid-template-columns: 1fr; gap: 22px; }
+  section, #stage0, #stage2 { padding: 0; }
+  section + section { border-left: 0; border-top: 1px solid var(--line); padding-top: 18px; }
+  .visual, .plot { height: clamp(220px, 56vw, 300px); }
+  .row { height: auto; min-height: 36px; grid-template-columns: minmax(100px, 126px) 1fr 56px; }
+  #stage0 .inline:has(#curveMode) { flex-wrap: wrap; }
+  #stage0 #cursor { white-space: normal; }
+  #rampBox:after { white-space: pre-wrap; }
+}
+@media (pointer: coarse) {
+  kbd { display: none; }
+  button, select, summary, .nr-toggle { min-height: 40px; }
+  input[type=range], #wheels .tintRow input[type=range] { height: 34px; touch-action: pan-y; }
+  input[type=range]::-webkit-slider-thumb, .tintRow input[type=range]::-webkit-slider-thumb {
+    width: 14px; height: 24px; margin-top: -7px;
+  }
+  input[type=number] { min-height: 36px; }
+  #stage0 .wheel { width: min(100%, 156px); }
+}

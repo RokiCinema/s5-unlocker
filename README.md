@@ -46,7 +46,7 @@ Insert the plugin card before powering on. **After each cold boot or battery swa
 | **Gyroflow** | Record synchronized `.gcsv` motion logs alongside clips for stabilization in post. |
 | **ARIA Log** | Adds ARIA Log in My Photo Style 1 while keeping standard V-Log available. |
 | **False Colour** | On-LCD exposure overlay using the included `VLOG_FC.VLT` and `ARIA_FC.VLT` monitoring LUTs. |
-| **AREA 14** | 14-bit in-camera look engine paired with [Web AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/) — edit `.area14`/`.BIN` looks offline in any browser, or connect over WebUSB in desktop Chrome/Edge for live preview and saving to SD. |
+| **AREA 14** | 14-bit in-camera look engine paired with [Web AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/) — edit `.area14`/`.BIN` looks offline in any browser, or connect over WebUSB in Chrome/Edge (desktop or Android) for live preview and saving to SD. |
 
 ## Upgrading
 

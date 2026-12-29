@@ -206,10 +206,8 @@ def extract_elf_sections(blob: bytes, base_addr: int, limit_addr: int, skip_pref
     if (e_entry & 1) == 0:
         raise ValueError(f"ELF entry 0x{e_entry:08X} must be a Thumb address (odd)")
     entry_addr = e_entry & ~1
-    if entry_addr < base_addr + skip_prefix or entry_addr >= limit_addr:
-        raise ValueError(
-            f"ELF entry 0x{entry_addr:08X} outside executable bounds 0x{base_addr + skip_prefix:08X}..0x{limit_addr:08X}"
-        )
+    if entry_addr != base_addr + skip_prefix:
+        raise ValueError(f"ELF entry 0x{entry_addr:08X} must match payload start 0x{base_addr + skip_prefix:08X}")
 
     sections: list[tuple[int, bytes]] = []
     entry_in_exec = False

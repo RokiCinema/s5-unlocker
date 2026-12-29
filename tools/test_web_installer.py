@@ -233,6 +233,16 @@ def test_elf_parsers_and_asm_converter() -> None:
     )
     assert flat == b"\x70\x47\x00\xbfOK\x00\x00"
 
+    # Thumb address inside .text, but two bytes past the packed entry.
+    wrong_entry = bytearray(stage_elf)
+    struct.pack_into("<I", wrong_entry, 24, build_s5u_v11.STAGE1_PART + 0x23)
+    _expect_value_error(
+        lambda: build_s5u_v11.extract_elf_sections(
+            wrong_entry, build_s5u_v11.STAGE1_PART, build_s5u_v11.STAGE1_LIMIT, skip_prefix=0x20
+        ),
+        "core entry differs from packed entry",
+    )
+
     eof_elf = _make_synthetic_arm_elf(
         build_s5u_v11.STAGE1_PART,
         b"\x00" * 0x20 + b"\x70\x47\x00\xbf",

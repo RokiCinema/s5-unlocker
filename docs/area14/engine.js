@@ -322,8 +322,9 @@ async function unpackEdits(b,grade) {
   readDensity(b,base,p);
   readCurves(b,p);
   check(base.id===grade[293] && await matchesRecipe(base,p,grade,b[512]<7),'Saved settings do not match this look');
+  const droppedHigh = hasHighDensity(base) || n(16, i => p['u'+i]).some(Boolean);
   lowOnly(base,p);
-  return {base,p,channel:b[513],sector:b[514]};
+  return {base,p,channel:b[513],sector:b[514],droppedHigh};
 }
 
 // BSV2 recipe v2 uses the 124 spare bytes after the wheels. No curve edits

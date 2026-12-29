@@ -41,9 +41,10 @@ class Replay:
         self.core, self.image = core, image
         for page, size in ((core, 24576), (MUTABLE, 16384), (ARENA, 65536),
                            (SCRATCH, 24576), (CALL, 4096), (STACK - 4096, 4096),
-                           (0x08AA8000, 4096), (0x08CC5000, 4096)):
+                           (0x08A92000, 4096), (0x08AA8000, 4096), (0x08CC5000, 4096)):
             u.mem_map(page, size)
         # Seed synthetic camera input-state pages read by SYNCHRO standby (input.h).
+        u.mem_write(0x08A9288C, struct.pack('<H', 0x1001))  # live view
         u.mem_write(0x08AA82C2, struct.pack('<H', 0))
         u.mem_write(0x08CC54EE, struct.pack('<H', 256))
         u.mem_write(core, image)
@@ -159,22 +160,22 @@ class Replay:
         u = self.u
         # Clobber stack before invoking callbacks to catch any dangling stack pointers (B2).
         u.mem_write(STACK - 2048, b'\xde\xad\xbe\xef' * 510)
-        # Exact 24-byte s5p_clip_info_t layout: clip_id, qid (valid 0x0101), w, h, reserved, fps_num, fps_den, style, vlog, flags.
-        u.mem_write(CLIP_INFO, struct.pack('<IHHHHIIBBH', 1, 0x0101, 3840, 2160, 0, 24000, 1001, photo_style, 1, 0))
+        # s5p_clip_info_t with NULL clip_path and is_recording at byte 21.
+        clip = struct.pack('<IHHHHIIBB2x', 0, 0x0101, 3840, 2160, 0, 24000, 1001, photo_style, 0)
+        u.mem_write(CLIP_INFO, clip)
         u.mem_write(OSD_FB, bytes(32 * 32))
         u.mem_write(OSD_STRUCT, struct.pack('<IHHHBB', OSD_FB, 32, 32, 32, 1, 0))
         calls_before = self.api_calls
         self.call(self.syms['s5p_dispatch_standby_tick'], HOST, CLIP_INFO)
+        assert self.api_calls > calls_before, 'expected Synchro standby to call the host API'
         self.call(self.syms['s5p_dispatch_osd_paint'], HOST, OSD_STRUCT, CLIP_INFO)
         # Exercise Gyroflow recording lifecycle callbacks after stack clobbering.
         rec_before = self.api_calls
-        if 's5p_dispatch_rec_start' in self.syms:
-            self.call(self.syms['s5p_dispatch_rec_start'], HOST, CLIP_INFO)
-        if 's5p_dispatch_rec_frame' in self.syms:
-            self.call(self.syms['s5p_dispatch_rec_frame'], HOST, CLIP_INFO, 0)
-        if 's5p_dispatch_rec_stop' in self.syms:
-            self.call(self.syms['s5p_dispatch_rec_stop'], HOST, CLIP_INFO)
-        assert self.api_calls > calls_before, 'expected stock plugins to invoke persistent host API callbacks'
+        u.mem_write(CLIP_INFO + 21, b'\x01')
+        self.call(self.syms['s5p_dispatch_rec_start'], HOST, CLIP_INFO)
+        self.call(self.syms['s5p_dispatch_rec_frame'], HOST, 0)
+        u.mem_write(CLIP_INFO, clip)
+        self.call(self.syms['s5p_dispatch_rec_stop'], HOST, CLIP_INFO)
         assert self.api_calls > rec_before, 'expected Gyroflow recording callbacks to invoke persistent host API'
         return bytes(u.mem_read(OSD_FB, 32 * 32))
 

@@ -573,6 +573,10 @@ async function pump() {
   finally { working = false; if (camera === c) syncSave(); }
 }
 
+function confirmDensityLoss() {
+  return window.bayerConfirm('This editor can’t keep legacy high-density adjustments. Open a copy without them? Keep the original to preserve the full look.');
+}
+
 async function openCameraWithRecovery(c) {
   await c.open();
   if (c.mode === 0) return;
@@ -603,11 +607,13 @@ $('connect').onclick = async () => {
         !await window.bayerConfirm('Load the camera’s ' + styles[c.style] + ' look over the open edits?')) {
       await c.close(); paint(); return;
     }
+    const rawInitial = c.initial ? decode(c.initial) : null;
+    if ((hasHighDensity(rawInitial) || c.edits?.droppedHigh) && !await confirmDensityLoss()) {
+      await c.close(); paint(); return;
+    }
     await c.guard();
     pending = undefined;
     id = c.style; camera = c; compare = false;
-    const rawInitial = c.initial ? decode(c.initial) : null;
-    const droppedHigh = hasHighDensity(rawInitial);
     const sessionBase = rawInitial ? lowOnly(rawInitial) : fresh(id);
     bank[id] = {base: structuredClone(sessionBase), p: {}, name: c.initial ? 'Camera look' : '', undo: [], redo: []};
     if(c.edits){
@@ -620,7 +626,6 @@ $('connect').onclick = async () => {
     $('connectionAction').textContent = 'End';
     $('status').textContent = 'Live · ' + styles[id];
     paint();
-    if (droppedHigh) $('msg').textContent = 'Legacy high-density adjustments were cleared when loading for editing.';
     poll = setInterval(pump, 650);
   } catch (e) {
     if (c) await c.close();
@@ -668,7 +673,7 @@ async function load(b, name) {
     new DataView(b.buffer,b.byteOffset).setUint32(508, crc(b), true);
   }
   const decoded = decode(b);
-  const droppedHigh = hasHighDensity(decoded);
+  if (hasHighDensity(decoded) && !await confirmDensityLoss()) return;
   const base = lowOnly(decoded);
   if (!base.relative && mapped && !await window.bayerConfirm('Import earlier ID ' + old + ' as ' + styles[mapped] + ' (ID ' + mapped + ')?')) return;
   if (!base.relative && !mapped && [5,13].includes(base.id) && !await window.bayerConfirm('This file targets ' + styles[base.id] + ' (ID ' + base.id + '). Earlier editors used a different label. Open with this native ID?')) return;
@@ -679,7 +684,6 @@ async function load(b, name) {
     name = name + ' → ' + styles[camera.style];
   }
   await replaceLook(base, name);
-  if (droppedHigh) $('msg').textContent = 'Legacy high-density adjustments were cleared on import. Keep the original .BIN if you need the legacy curve.';
 }
 async function replaceLook(base, name, edits) {
   if (bank[base.id] && (bank[base.id].name || Object.keys(bank[base.id].p).length) &&
@@ -743,6 +747,7 @@ async function openEditable(bytes, name) {
   const edits = await unpackEdits(bytes.subarray(520, 1544), grade);
   check(!camera || camera.style === target,
     'This look uses ' + styles[target] + '. End the session to open it offline.');
+  if (edits.droppedHigh && !await confirmDensityLoss()) return;
   await replaceLook(edits.base, name, edits);
 }
 

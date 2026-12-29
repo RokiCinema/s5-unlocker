@@ -236,7 +236,7 @@ globalThis.window = {{
   addEventListener() {{}},
 }};
 globalThis.getComputedStyle = () => ({{ getPropertyValue: () => '#888' }});
-globalThis.navigator = {{
+const navigator = {{
   usb: {{ requestDevice: async () => ({{ fake: true }}) }},
 }};
 
@@ -342,6 +342,26 @@ let testDone = false, testErr = null;
   await Promise.resolve();
   await Promise.resolve();
   assert(camera === null && pending === undefined, 'Disconnect must clear camera and pending state');
+
+  // A legacy v3 recipe with low +2 and high +4 in the first sector.
+  const grade = encode(compileRender(fresh(9), {{d0: 2, u0: 4}}).grade, true);
+  const recipe = packEdits(fresh(9), {{}}, grade, 0, 0);
+  recipe[512] = 3;
+  recipe[840] = 0xca;
+  new DataView(recipe.buffer).setUint32(1020, crc(recipe, 1020), true);
+  const look = new Uint8Array(1548), view = new DataView(look.buffer);
+  view.setUint32(0, 0x32565342, true);
+  view.setUint32(4, 1, true);
+  look.set(grade, 8);
+  look.set(recipe, 520);
+  view.setUint32(1544, crc(look, 516) ^ view.getUint32(1540, true), true);
+  const original = data();
+  window.bayerConfirm = async msg => !msg.includes('high-density');
+  await openEditable(look, 'legacy.area14');
+  assert(data() === original, 'Declining legacy conversion must keep current edits');
+  window.bayerConfirm = async () => true;
+  await openEditable(look, 'legacy.area14');
+  assert(same(rendered.density[0], [2, 0]), 'Confirmed conversion keeps low density');
 
   testDone = true;
 }})().catch(e => {{ testErr = String(e) + '\\n' + String(e?.stack || ''); }});

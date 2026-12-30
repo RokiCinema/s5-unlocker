@@ -1942,9 +1942,21 @@ typedef void (*fn_osd_dirty_t)(uint32_t dirty, uint32_t plane);
 #define FW29_OSD_HOOK_ADDR     0x072899A6u
 #define FW29_OSD_HOOK_STOCK    0x47705450u /* strb r0, [r2, r1]; bx lr */
 #define FW29_OSD_HOOK_PATCH    0xBBFBF653u /* b.w 0x070DD1A0 */
-#define FW29_OSD_CAVE_ADDR     0x070DD1A0u /* 8 B trampoline inside 0x070DD000..0x070DD1FF 0xFF cave */
+#define FW29_OSD_CAVE_ADDR     0x070DD1A0u /* dirty-hook trampoline */
+
+/* Paint the exact surface immediately before the compositor flips it visible.
+ * These two BL sites and the 0x070DD1A8 cave are separate from the dirty hook
+ * (0x070DD1A0) and the v3.5 LUT caves (0x070DD1B0/0x070DD1B8). */
+#define FW29_OSD_FLIP_CAVE_ADDR 0x070DD1A8u
+#define FW29_OSD_FLIP_SITE0     0x07289598u
+#define FW29_OSD_FLIP_STOCK0    0xFE8CF7FFu
+#define FW29_OSD_FLIP_PATCH0    0xFE06F653u
+#define FW29_OSD_FLIP_SITE1     0x072895C0u
+#define FW29_OSD_FLIP_STOCK1    0xFE78F7FFu
+#define FW29_OSD_FLIP_PATCH1    0xFDF2F653u
 
 extern void cam_osd_dirty_hook_asm(void) __attribute__((visibility("hidden")));
+extern void cam_osd_flip_hook_asm(void) __attribute__((visibility("hidden")));
 
 static S5U_CODE int cam_osd_surface_ok(const struct fw29_osd_surface *s)
 {
@@ -1960,7 +1972,7 @@ static S5U_CODE int cam_osd_surface_ok(const struct fw29_osd_surface *s)
     return (s->width == 512u && s->height == 384u && s->pitch == 512u) ? 1 : 0;
 }
 
-static S5U_CODE void cam_v11_paint_osd_now(struct s5u_mutable_region *mem, uint8_t is_recording)
+static S5U_CODE void cam_v11_paint_osd_now(struct s5u_mutable_region *mem, uint8_t is_recording, const struct fw29_osd_surface *target)
 {
     s5p_host_t *host = &mem->plugin_host.b.host;
     uint16_t uist = *(const volatile uint16_t *)(uintptr_t)FW29_UIST_ADDR;
@@ -1995,9 +2007,13 @@ static S5U_CODE void cam_v11_paint_osd_now(struct s5u_mutable_region *mem, uint8
     s5p_osd_metrics_t frame = {
         {s0->fb, 512u, 384u, 512u, 1u, flags}, cam_live_iso(), us
     };
-    s5p_dispatch_osd_paint(host, &frame.surface, &info);
-    frame.surface.fb = s1->fb;
-    frame.surface.reserved |= S5P_OSD_SECOND;
+    /* Paint only the framebuffer that is about to become visible. */
+    if (target == s1) {
+        frame.surface.fb = s1->fb;
+        frame.surface.reserved |= S5P_OSD_SECOND;
+    } else if (target != s0) {
+        return;
+    }
     s5p_dispatch_osd_paint(host, &frame.surface, &info);
 }
 
@@ -2026,16 +2042,50 @@ S5U_CODE void cam_v11_osd_dirty_hook(uint32_t dirty, uint32_t plane)
             s5u_start_worker_task(mem);
         }
     }
-    if (rt->osd_has_painters) {
-        cam_v11_paint_osd_now(mem, rt->rec_active);
-    }
     rt->osd_in_hook = 0u;
+}
+
+/* Called immediately before the compositor makes this surface visible. */
+S5U_CODE void cam_v11_osd_flip_hook(const struct fw29_osd_surface *surface)
+{
+    struct s5u_mutable_region *mem =
+        (struct s5u_mutable_region *)(uintptr_t)S5U_MUTABLE_CACHED;
+    struct s5u_rt_state *rt = &mem->plugin_host.b.rt;
+    if (rt->osd_has_painters && !rt->osd_in_hook) {
+        rt->osd_in_hook = 1u;
+        cam_v11_paint_osd_now(mem, rt->rec_active, surface);
+        rt->osd_in_hook = 0u;
+    }
+}
+
+/* Redirect one compositor BL to the dedicated flip trampoline. */
+static S5U_CODE void cam_v11_patch_flip_site(uint32_t site, uint32_t stock, uint32_t patch)
+{
+    volatile uint32_t *insn = (volatile uint32_t *)(uintptr_t)site;
+    if (*insn == stock) *insn = patch;
+}
+
+static S5U_CODE void cam_v11_install_flip_hook(void)
+{
+    volatile uint32_t *cave = (volatile uint32_t *)(uintptr_t)FW29_OSD_FLIP_CAVE_ADDR;
+    uint32_t target = (uint32_t)(uintptr_t)&cam_osd_flip_hook_asm | 1u;
+    if (cave[0] != 0xFFFFFFFFu && cave[0] != FW29_VA_CAVE_LDR_PC) return;
+    uint32_t cpsr;
+    __asm__ volatile ("mrs %0, cpsr\n cpsid i\n" : "=r"(cpsr) :: "memory");
+    cave[1] = target;
+    cave[0] = FW29_VA_CAVE_LDR_PC;
+    FW29_DCACHE_CLEAN(); FW29_ICACHE_INVAL();
+    cam_v11_patch_flip_site(FW29_OSD_FLIP_SITE0, FW29_OSD_FLIP_STOCK0, FW29_OSD_FLIP_PATCH0);
+    cam_v11_patch_flip_site(FW29_OSD_FLIP_SITE1, FW29_OSD_FLIP_STOCK1, FW29_OSD_FLIP_PATCH1);
+    FW29_DCACHE_CLEAN(); FW29_ICACHE_INVAL();
+    __asm__ volatile ("msr cpsr_c, %0" :: "r"(cpsr) : "memory");
 }
 
 static S5U_CODE void cam_v11_install_osd_hook(struct s5u_rt_state *rt)
 {
     if (rt->osd_hook_installed)
         return;
+    cam_v11_install_flip_hook();
     volatile uint16_t *hook = (volatile uint16_t *)(uintptr_t)FW29_OSD_HOOK_ADDR;
     uint32_t cur = (uint32_t)hook[0] | ((uint32_t)hook[1] << 16);
     volatile uint32_t *cave = (volatile uint32_t *)(uintptr_t)FW29_OSD_CAVE_ADDR;
@@ -2089,7 +2139,7 @@ static S5U_CODE void cam_v11_maybe_paint_osd(struct s5u_mutable_region *mem, uin
         }
         return;
     }
-    cam_v11_paint_osd_now(mem, is_recording);
+    (void)is_recording;
     FW29_OSD_DIRTY(1u, 0u);
 }
 #endif /* S5U_STAGE2 */

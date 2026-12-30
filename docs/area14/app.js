@@ -18,7 +18,7 @@ class B16Camera {
   await this.signature();
   const tick=await this.get(4);
   await sleep(90);
-  check(tick!==await this.get(4),'BAYER16 worker is not running');
+  check(tick!==await this.get(4),'Camera colour engine is not running');
   this.style=await this.get(6);
   this.epoch=await this.get(8);
   this.seq=await this.get(14);
@@ -59,7 +59,7 @@ class B16Camera {
  async signature(){
   const magic=await this.get(0);
   check(magic!==0,'Plugins are not running yet. Cold boot with the SD card inserted, open Menu → Video → Rec Quality once, then enter Service Mode');
-  check(magic===0xb616&&await this.get(2)===0x0109,'AREA 14 requires the matching 3.1 S5UCORE.BIN and AREA14.S5P together on the card');
+  check(magic===0xb616&&await this.get(2)===0x0109,'AREA 14 requires the matching 3.1.1 S5UCORE.BIN and AREA14.S5P together on the card');
  }
  async guard(){
   await this.signature();
@@ -1243,7 +1243,7 @@ function refSubtitle(styleId) {
 function drawGrade(g, swatch) {
   const s = data(), p = compare ? camera?.saved?.p || {} : s.p, activeBase = compare && camera ? camera.saved.base : s.base;
 
-  $('colourMode').textContent = activeBase.relative ? 'Colour · Auto WB' : 'Legacy · Fixed colour';
+  $('colourMode').textContent = activeBase.relative ? 'Auto WB' : 'Fixed colour';
   const view = structuredClone(g), ref = seed(id, activeBase.kelvin);
   const source = colourSource(activeBase);
   if (!g.flags[0]) view.raw = ref.raw;
@@ -1258,8 +1258,8 @@ function drawGrade(g, swatch) {
   const rawBypassed = Boolean(p.off0);
   const isLegacyRaw = Boolean(!rawBypassed && g.flags[0] && !g.wbLock);
   $('wbState').textContent = rawBypassed ? 'Bypassed'
-    : !g.flags[0] ? 'Stock · WB-scaled on edit'
-    : isLegacyRaw ? 'Legacy · pre-WB' : 'WB-scaled · active';
+    : !g.flags[0] ? 'Stock'
+    : isLegacyRaw ? 'Pre-WB (legacy)' : 'WB-scaled';
   $('wbUpgrade').hidden = compare || !isLegacyRaw;
   $('rampNote').textContent = rawBypassed ? 'bypassed'
     : isLegacyRaw ? 'pre-WB' : 'WB-scaled';
@@ -1371,10 +1371,7 @@ document.fonts.ready.then(graph);
 const editorReady = Promise.resolve();
 
 function userMessage(error) {
-  const message = String(error?.message ?? error);
-  if (message === 'Invalid BAYER16 file') return 'Invalid AREA 14 look file';
-  if (message === 'BAYER16 worker is not running') return 'Camera colour engine is not running';
-  return message.replace('outside BAYER16 mailbox', 'outside camera mailbox');
+  return String(error?.message ?? error);
 }
 
 window.bayerConfirm = async message => window.confirm(message);

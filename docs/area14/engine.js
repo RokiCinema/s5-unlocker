@@ -74,7 +74,7 @@ function buildPlotDefaults() {
 let plotDefaults = buildPlotDefaults();
 let curvePlots = [];
 
-function check(ok, msg = 'Invalid BAYER16 file') { if (!ok) throw Error(msg); }
+function check(ok, msg = 'Invalid AREA 14 look file') { if (!ok) throw Error(msg); }
 function crc(b, len = 508) {
   let v = -1;
   for (let i = 0; i < len; i++) {

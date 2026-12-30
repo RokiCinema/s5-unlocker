@@ -20,7 +20,8 @@ typedef struct {
     uint8_t nodes[2][729][3];
 } Look;
 
-// Compact runtime state (~24 B BSS instead of 39.4 KiB static LUT array).
+// Compact runtime state (~28 B BSS instead of 39.4 KiB static LUT array).
+static const s5p_host_api_t *g_api;
 static Look *g_looks;
 static uint8_t g_slot_map[COUNT];
 static uint8_t g_loaded_count;
@@ -100,12 +101,13 @@ static int select_look(const void *input, void *output) {
 }
 
 // Demonstrates that v3.5 service plugins retain full access to v1 OSD/lifecycle hooks.
-// Requires live photo_style to match g_last_active_style so stale badges do not persist.
+// Uses api->get_photo_style() (FW29_FILM_MODE_ADDR) on camera, falling back to info->photo_style in tests.
 static void on_osd_paint(const s5p_osd_t *osd, const s5p_clip_info_t *info) {
     if (!osd || !osd->fb || !osd->live_view_clean || !info) return;
     if (osd->w < 16u || osd->h < 16u) return;
+    uint8_t cur_style = (g_api && g_api->get_photo_style) ? g_api->get_photo_style() : info->photo_style;
     if (g_last_active_style >= FIRST && g_last_active_style < FIRST + COUNT &&
-        info->photo_style == g_last_active_style) {
+        cur_style == g_last_active_style) {
         uint8_t idx = g_slot_map[g_last_active_style - FIRST];
         if (idx != NO_SLOT) {
             osd->fb[4u * (uint32_t)osd->pitch + 4u] = 2u;
@@ -121,6 +123,7 @@ int s5p_plugin_init(const s5p_host_api_t *api, s5p_hooks_t *hooks) {
         return S5P_ERR_BAD_ABI;
     }
 
+    g_api = api;
     g_looks = NULL;
     g_loaded_count = 0u;
     g_last_active_style = 0u;

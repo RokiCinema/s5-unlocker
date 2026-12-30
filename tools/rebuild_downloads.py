@@ -27,12 +27,13 @@ OUTPUT = ROOT / '.build/downloads'
 # Only explicitly named inputs can enter a release, even in a dirty working tree.
 INPUTS = {
     '': 'LICENSE',
-    'sdk': 'SDK_3_1.md colour.h pack_s5p.py s5p_abi.h',
+    'sdk': 'SDK_3_1.md SDK_3_5.md colour.h colour_port.h pack_s5p.py s5p_abi.h v35_services.h',
     'source': 'build.py',
     'source/installer': 'mf24.S stubs.py',
     'source/v3/core': ('build_s5u_v11.py colour_engine.h live.h look_bank.h look_save.h '
-                       'look_stages.h paired.h relative.h s5u_abi.h s5u_entry.c '
-                       's5u_stage1.c save_live.h stage.s stage2.s'),
+                       'look_stages.h paired.h relative.h s5_camera_hooks.h s5u_abi.h '
+                       's5u_entry.c s5u_stage1.c save_live.h stage.s stage2.s stage2_v35.s '
+                       'v35_runtime.h'),
     'source/v3/loader': 'pack_s5u.py',
     'source/v3/plugins': ('aria.c bayer16.c falseclr.c gyroflow.c input.h mode.h '
                           'relative.h s5p_host.c s5p_host.h synchro.c'),
@@ -118,14 +119,18 @@ def package_downloads(camera_pack):
 
 
 def _verify_offline_relative_links(files: dict[str, bytes]) -> None:
-    """Verify every relative href/src in offline HTML pages resolves to a file inside the ZIP."""
-    link_re = re.compile(r'''(?:href|src)=["']([^"']+)["']''')
+    """Verify every relative HTML href/src and CSS url(...) resolves to a file inside the ZIP."""
+    html_re = re.compile(r'''(?:href|src)=["']([^"']+)["']''')
+    css_re = re.compile(r'''url\(\s*["']?([^"')]+?)["']?\s*\)''')
     for page, raw in files.items():
-        if not page.endswith('.html'):
+        if page.endswith('.html'):
+            targets = html_re.findall(raw.decode('utf-8'))
+        elif page.endswith('.css'):
+            targets = css_re.findall(raw.decode('utf-8'))
+        else:
             continue
-        text = raw.decode('utf-8')
         base_dir = posixpath.dirname(page)
-        for target in link_re.findall(text):
+        for target in targets:
             if target.startswith(('http://', 'https://', '#', 'mailto:', 'data:', 'javascript:')):
                 continue
             clean = target.split('#', 1)[0].split('?', 1)[0]

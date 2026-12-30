@@ -39,7 +39,9 @@ def portable():
 
     # Ensure single canonical SDK headers (no stale duplicates)
     for rel in ('source/v3/plugins/s5p_abi.h', 'source/v3/plugins/pack_s5p.py', 'source/v3/plugins/colour.h',
-                'source/v3/plugins/paired.h', 'labs/plugins/cinename/s5p_abi.h'):
+                'source/v3/plugins/paired.h', 'labs/plugins/cinename/s5p_abi.h',
+                'labs/sdk/v35_services.h', 'labs/sdk/colour_port.h',
+                'labs/sdk/runtime.h', 'labs/sdk/s5_camera_hooks.h'):
         if (ROOT / rel).exists():
             raise ValueError(f'Unexpected duplicate {rel}')
 
@@ -68,6 +70,7 @@ def camera_build():
     with tempfile.TemporaryDirectory() as tmp:
         run(*PY, 'sdk/pack_s5p.py', 'labs/plugins/temp.c', '--name', 'temp',
             '--flags', '1', '--out', str(Path(tmp) / 'temp.S5P'))
+    run(*PY, 'labs/sdk/build.py')
 
 
 if __name__ == '__main__':

@@ -11,7 +11,6 @@ import argparse
 import hashlib
 import pathlib
 import re
-import shutil
 import struct
 import subprocess
 import sys
@@ -63,12 +62,13 @@ ELF_GCC_EXTRA = ("-fno-tree-loop-distribute-patterns",)
 ELF_LLVM_EXTRA = ("--target=armv7r-none-eabi", "-mstack-alignment=8")
 
 
-def macho_asm_to_elf(text: str) -> str:
+def macho_asm_to_elf(text: str, *, is_entry: bool = True) -> str:
     """Convert Mach-O Thumb-2 startup/trampoline assembly to ARM EABI ELF syntax."""
+    sec = '.section .s5u.entry,"ax",%progbits' if is_entry else '.section .s5u.text,"ax",%progbits'
     out = [".syntax unified"]
     for line in text.splitlines():
         if line.startswith(".section __S5U,__text"):
-            out.append('.section .s5u.entry,"ax",%progbits')
+            out.append(sec)
         elif line.startswith(".globl _"):
             sym = line[len(".globl _"):].strip()
             out.append(f".globl {sym}")
@@ -288,30 +288,37 @@ def build_stage1(work: pathlib.Path, tc: str = "macos") -> bytes:
     return packer.pack_s5u(payload)
 
 
-def build_stage2(work: pathlib.Path, tc: str = "macos") -> bytes:
+def build_stage2(work: pathlib.Path, tc: str = "macos", v35: bool = False) -> bytes:
     stage2_o = work / "stage2_stub.o"
+    stage2_v35_o = work / "stage2_v35.o"
     entry_o = work / "s5u_entry_v11.o"
     host_o = work / "s5p_host_v11.o"
+    extra_defs = ("-DS5U_V35",) if v35 else ()
     if tc == "macos":
         macho = work / "stage2.macho"
         subprocess.run(["xcrun", "clang", *ARM_FLAGS, "-c", str(HERE / "stage2.s"), "-o", str(stage2_o)], check=True)
+        objs = [str(stage2_o)]
+        if v35:
+            subprocess.run(["xcrun", "clang", *ARM_FLAGS, "-c", str(HERE / "stage2_v35.s"), "-o", str(stage2_v35_o)], check=True)
+            objs.append(str(stage2_v35_o))
         for src, dst in ((HERE / "s5u_entry.c", entry_o), (PLUGINS_DIR / "s5p_host.c", host_o)):
             subprocess.run(
                 [
                     "xcrun", "clang", *ARM_FLAGS, *C_FLAGS, *BARE_FLAGS,
-                    "-DS5U_CAMERA", "-DS5U_STAGE2",
+                    "-DS5U_CAMERA", "-DS5U_STAGE2", *extra_defs,
                     f"-I{HERE}", f"-I{PLUGINS_DIR}", f"-I{SDK_DIR}", "-fstack-usage",
                     "-c", str(src), "-o", str(dst),
                 ],
                 check=True,
             )
+        objs.extend([str(entry_o), str(host_o)])
         subprocess.run(
             [
                 "xcrun", "ld", "-arch", "armv7", "-static", "-no_pie", "-no_uuid",
                 "-pagezero_size", "0", "-segaddr", "__S5U", hex(STAGE2_PART),
                 "-rename_section", "__TEXT", "__cstring", "__S5U", "__const",
                 "-rename_section", "__DATA", "__const", "__S5U", "__const",
-                "-e", "_s5u_stage2", "-o", str(macho), str(stage2_o), str(entry_o), str(host_o),
+                "-e", "_s5u_stage2", "-o", str(macho), *objs,
             ],
             check=True,
         )
@@ -320,24 +327,31 @@ def build_stage2(work: pathlib.Path, tc: str = "macos") -> bytes:
 
     cc, ld = _elf_cc_ld(tc)
     elf_s = work / "stage2_elf.s"
-    elf_s.write_text(macho_asm_to_elf((HERE / "stage2.s").read_text(encoding="ascii")), encoding="ascii")
+    elf_s.write_text(macho_asm_to_elf((HERE / "stage2.s").read_text(encoding="ascii"), is_entry=True), encoding="ascii")
     lds = work / "stage2.ld"
     lds.write_text(_elf_core_linker_script(STAGE2_PART, "s5u_stage2"), encoding="ascii")
     elf = work / "stage2.elf"
     subprocess.run([*cc, *ELF_COMMON_FLAGS, "-c", str(elf_s), "-o", str(stage2_o)], check=True)
+    objs = [str(stage2_o)]
+    if v35:
+        v35_s = work / "stage2_v35_elf.s"
+        v35_s.write_text(macho_asm_to_elf((HERE / "stage2_v35.s").read_text(encoding="ascii"), is_entry=False), encoding="ascii")
+        subprocess.run([*cc, *ELF_COMMON_FLAGS, "-c", str(v35_s), "-o", str(stage2_v35_o)], check=True)
+        objs.append(str(stage2_v35_o))
     for src, dst in ((HERE / "s5u_entry.c", entry_o), (PLUGINS_DIR / "s5p_host.c", host_o)):
         subprocess.run(
             [
                 *cc, *ELF_COMMON_FLAGS, *C_FLAGS,
-                "-DS5U_CAMERA", "-DS5U_STAGE2",
+                "-DS5U_CAMERA", "-DS5U_STAGE2", *extra_defs,
                 f"-I{HERE}", f"-I{PLUGINS_DIR}", f"-I{SDK_DIR}", "-fstack-usage",
                 "-c", str(src), "-o", str(dst),
             ],
             check=True,
         )
     rt_o = _build_elf_rt(work, cc)
+    objs.extend([str(entry_o), str(host_o), str(rt_o)])
     subprocess.run(
-        [ld, "-T", str(lds), "-nostdlib", "--gc-sections", "-o", str(elf), str(stage2_o), str(entry_o), str(host_o), str(rt_o)],
+        [ld, "-T", str(lds), "-nostdlib", "--gc-sections", "-o", str(elf), *objs],
         check=True,
     )
     payload = extract_elf_sections(elf.read_bytes(), STAGE2_PART, STAGE2_LIMIT, skip_prefix=0x40)
@@ -347,17 +361,19 @@ def build_stage2(work: pathlib.Path, tc: str = "macos") -> bytes:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build Stage-1 S5U.BIN and Stage-2 S5UCORE.BIN")
     ap.add_argument("--toolchain", choices=("auto", "macos", "gcc", "llvm"), default="auto")
+    ap.add_argument("--v35", action="store_true", help="Build v3.5 S5UCORE.BIN (unified ABI v1 + services)")
     args = ap.parse_args()
     tc = detect_toolchain(args.toolchain)
 
-    BUILD_V11.mkdir(parents=True, exist_ok=True)
+    out_dir = (HERE.parents[1] / ".build" / "v3" / "v35") if args.v35 else BUILD_V11
+    out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         work = pathlib.Path(td)
         s1_bin = build_stage1(work, tc=tc)
-        s2_bin = build_stage2(work, tc=tc)
+        s2_bin = build_stage2(work, tc=tc, v35=args.v35)
 
-    s1_out = BUILD_V11 / "S5U.BIN"
-    s2_out = BUILD_V11 / "S5UCORE.BIN"
+    s1_out = out_dir / "S5U.BIN"
+    s2_out = out_dir / "S5UCORE.BIN"
     s1_out.write_bytes(s1_bin)
     s2_out.write_bytes(s2_bin)
 

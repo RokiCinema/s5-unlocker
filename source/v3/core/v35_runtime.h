@@ -1,5 +1,9 @@
-// Host-side v3.5 service registry compiled into S5UCORE.BIN (include after host types).
-#pragma once
+// Host-side v3.5 service registry compiled into S5UCORE.BIN when built with -DS5U_V35.
+// Include once with S5U_V35_TYPES before struct s5u_host_bundle, and once with S5U_V35_IMPL after.
+
+#ifdef S5U_V35_TYPES
+#ifndef S5U_V35_TYPES_INCLUDED
+#define S5U_V35_TYPES_INCLUDED
 
 #define S5U_V35_CODE S5U_CODE
 #include "s5_camera_hooks.h"
@@ -16,6 +20,13 @@ typedef struct {
     S5uPortService colour_svc;
     S5uHandler colour_owner;
 } S5uV35Runtime;
+
+#endif
+#endif
+
+#ifdef S5U_V35_IMPL
+#ifndef S5U_V35_IMPL_INCLUDED
+#define S5U_V35_IMPL_INCLUDED
 
 static S5U_CODE S5uV35Runtime *s5u_v35_rt_from_host(s5p_host_t *host) {
     return &((struct s5u_host_bundle *)(void *)host)->v35;
@@ -130,3 +141,6 @@ S5U_CODE int s5u_v35_dispatch_colour(s5p_host_t *host, const S5ColourSnapshot *i
     S5uV35Runtime *rt = s5u_v35_rt_from_host(host);
     return s5_camera_dispatch_colour(rt->colour_owner, in, out);
 }
+
+#endif
+#endif

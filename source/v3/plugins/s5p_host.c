@@ -1,5 +1,13 @@
 #include "s5p_host.h"
 #include "colour.h"
+#ifdef S5U_V35
+#include "v35_services.h"
+__attribute__((visibility("hidden"))) void s5u_v35_begin_init(s5p_host_t *, uint8_t *, uint32_t);
+__attribute__((visibility("hidden"))) void s5u_v35_end_init(s5p_host_t *, int);
+__attribute__((visibility("hidden"))) const void *s5u_v35_query_service(uint32_t, uint32_t);
+__attribute__((visibility("hidden"))) int s5u_v35_probe_dir_manifest(
+    char drive, uint8_t *list_buf, uint32_t list_cap, uint32_t *out_len, const s5p_platform_t *plat);
+#endif
 
 #ifdef S5U_STAGE2
 __attribute__((visibility("hidden"))) int s5u_register_bank(colour_init_t *, uint8_t);
@@ -255,8 +263,17 @@ S5P_CODE int s5p_host_load_image(s5p_host_t *host,
         plat->cache_sync(dst, total_bytes, plat->ctx);
     }
 
+#ifdef S5U_V35
+    union {
+        colour_init_t colour;
+        s5p_v35_init_t v35;
+    } init_u;
+    s5p_zero(&init_u, (uint32_t)sizeof(init_u));
+    #define init (init_u.colour)
+#else
     colour_init_t init;
     s5p_zero(&init, (uint32_t)sizeof(init));
+#endif
 
 #ifdef S5U_STAGE2
     int stage = hdr.flags == S5P_CAP_ARIA2;
@@ -267,6 +284,18 @@ S5P_CODE int s5p_host_load_image(s5p_host_t *host,
     uint8_t original_minor = host->api.api_minor;
     if (hdr.flags == S5P_CAP_BAYER16 && original_minor == COLOUR_MINOR)
         host->api.api_minor = COLOUR_MINOR + 4u;
+#ifdef S5U_V35
+    if ((hdr.flags & S5P_CAP_V35_EXT) != 0u) {
+        host->api.api_minor = S5P_API_MINOR_V35;
+        init_u.v35.ext_magic = S5P_V35_EXT_MAGIC;
+        init_u.v35.ext_version = S5P_V35_EXT_VER;
+        init_u.v35.query_service = s5u_v35_query_service;
+    }
+#endif
+#endif
+#ifdef S5U_V35
+    host->arena_cursor = load_off + total_bytes;
+    s5u_v35_begin_init(host, dst, hdr.payload_size);
 #endif
     int init_rc = S5P_OK;
     if (plat != NULL && plat->invoke_init != NULL) {
@@ -296,6 +325,18 @@ S5P_CODE int s5p_host_load_image(s5p_host_t *host,
         s5u_finish_looks(init_rc == S5P_OK);
     }
 #endif
+#ifdef S5U_V35
+    s5u_v35_end_init(host, init_rc == S5P_OK);
+    if (init_rc != S5P_OK) {
+        /* Roll back static payload, dynamic arena_alloc bytes, and claimed port. */
+        s5p_zero(dst, host->arena_cursor - load_off);
+        host->arena_cursor = load_off;
+        int err = (init_rc < 0) ? init_rc : S5P_ERR_INIT_FAIL;
+        host->rejected_count++;
+        host->last_error = err;
+        return err;
+    }
+#else
     if (init_rc != S5P_OK) {
         /* Roll back arena bytes on failed plugin init. */
         s5p_zero(dst, total_bytes);
@@ -303,6 +344,7 @@ S5P_CODE int s5p_host_load_image(s5p_host_t *host,
         host->last_error = S5P_ERR_INIT_FAIL;
         return S5P_ERR_INIT_FAIL;
     }
+#endif
 
     s5p_loaded_plugin_t *slot = &host->plugins[host->plugin_count++];
     s5p_zero(slot, (uint32_t)sizeof(*slot));
@@ -310,10 +352,16 @@ S5P_CODE int s5p_host_load_image(s5p_host_t *host,
     slot->name[S5P_NAME_MAX - 1u] = '\0';
     slot->flags = hdr.flags;
     slot->load_offset = load_off;
+#ifdef S5U_V35
+    slot->total_bytes = host->arena_cursor - load_off;
+    slot->hooks = init.hooks;
+    #undef init
+#else
     slot->total_bytes = total_bytes;
     slot->hooks = init.hooks;
 
     host->arena_cursor = load_off + total_bytes;
+#endif
     host->claimed_caps |= hdr.flags;
     // Preserve initialization failures across later successful entries.
     if (!host->rejected_count) host->last_error = S5P_OK;
@@ -389,7 +437,13 @@ static S5P_CODE int probe_drive(s5p_host_t *host,
         uint32_t plugin_cap = scratch_cap - list_cap;
         uint8_t *list_buf = scratch_buf + plugin_cap;
         uint32_t list_len = 0u;
-        if (plat->read_file(list_path, list_buf, list_cap, &list_len, plat->ctx) == S5P_OK) {
+        int have_list = (plat->read_file(list_path, list_buf, list_cap, &list_len, plat->ctx) == S5P_OK);
+#ifdef S5U_V35
+        if (!have_list) {
+            have_list = s5u_v35_probe_dir_manifest(drive, list_buf, list_cap, &list_len, plat);
+        }
+#endif
+        if (have_list) {
             if (had_manifest != NULL) {
                 *had_manifest = 1;
             }

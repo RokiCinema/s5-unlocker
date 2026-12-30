@@ -35,6 +35,7 @@ class Replay:
         self.plugins = dict(plugins, **{'LIST.TXT': manifest})
         self.io = 0
         self.api_calls = 0
+        self.live_photo_style = 0
         u = self.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
         u.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A15)
         core = struct.unpack_from('<I', image, 12)[0] & ~4095
@@ -54,9 +55,11 @@ class Replay:
         self.mock(CALL + 8, self.read)
         self.mock(CALL + 12, self._api_zero)
         self.mock(CALL + 16, self._api_neg)
+        self.mock(CALL + 20, self._api_photo_style)
         for symbol in ('s5u_stage_look', 's5u_finish_looks', 's5u_register_bank'):
             self.mock(syms[symbol], lambda *_: 0)
-        u.mem_write(API, struct.pack('<IHBB', 1, 0x8012, 0, api_minor) + words(CALL + 17, *([CALL + 13] * 19)))
+        u.mem_write(API, struct.pack('<IHBB', 1, 0x8012, 0, api_minor) +
+                    words(CALL + 17, *([CALL + 13] * 18), CALL + 21))
         u.mem_write(PLAT, words(CALL + 1, 0, 0, 0))
         u.mem_write(STACK - 4096, b'\xa5' * 4096)
         self.call(syms['s5p_host_init'], HOST, ARENA, 65536, ARENA, API)
@@ -80,6 +83,10 @@ class Replay:
     def _api_neg(self, *_):
         self.api_calls += 1
         return -1
+
+    def _api_photo_style(self, *_):
+        self.api_calls += 1
+        return self.live_photo_style
 
     def mock(self, addr, fn):
         def hook(u, pc, size, ctx):
@@ -158,6 +165,7 @@ class Replay:
 
     def verify_post_init_callbacks(self, photo_style=32):
         u = self.u
+        self.live_photo_style = photo_style
         # Clobber stack before invoking callbacks to catch any dangling stack pointers (B2).
         u.mem_write(STACK - 2048, b'\xde\xad\xbe\xef' * 510)
         # s5p_clip_info_t with NULL clip_path and is_recording at byte 21.

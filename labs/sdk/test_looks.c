@@ -15,6 +15,9 @@ static unsigned file_count = 2;
 static _Alignas(16) uint8_t arena[ARENA_CAP];
 static uint32_t arena_used = 0;
 static S5uHandler g_colour_owner = NULL;
+static uint8_t g_live_photo_style = 0;
+
+static uint8_t mock_get_photo_style(void) { return g_live_photo_style; }
 
 static uint32_t checksum(const uint8_t *p, uint32_t size) {
     uint32_t crc = 0xffffffffu;
@@ -103,6 +106,7 @@ int main(int argc, char **argv) {
     memset(&api, 0, sizeof(api));
     api.abi_ver = S5P_ABI_VER;
     api.camera_id = S5P_CAM_DC_S5_FW29;
+    api.get_photo_style = mock_get_photo_style;
 
     // 0. Released 3.1.1 (api_minor = 7), AREA 14 init (11), and legacy (3) must ALL be
     // rejected cleanly WITHOUT dereferencing past s5p_hooks_t!
@@ -199,20 +203,22 @@ int main(int argc, char **argv) {
         }
     }
 
-    // Verify v1 OSD hook paints ONLY when live photo_style matches active look
+    // Verify v1 OSD hook paints ONLY when live selected style (get_photo_style) matches active look,
+    // even when info->photo_style reports the V-Log base (10) as on real DC-S5 hardware.
     uint8_t fb[32 * 32];
     memset(fb, 0, sizeof(fb));
     s5p_osd_t osd = {fb, 32, 32, 32, 1, 0};
     s5p_clip_info_t info;
     memset(&info, 0, sizeof(info));
+    info.photo_style = 10u; // V-Log base (0x08CC1864)
     // Re-activate style 32 explicitly
     ColourEvent ev32 = {32, 1, 1, 1};
     ColourTable ct = {0};
     assert(g_colour_owner(&ev32, &ct) == 1);
-    info.photo_style = 10u; // V-Log (not style 32) -> must NOT paint stale badge
+    g_live_photo_style = 10u; // V-Log selected (not style 32) -> must NOT paint stale badge
     ext.hooks.on_osd_paint(&osd, &info);
     assert(fb[4 * 32 + 4] == 0u);
-    info.photo_style = 32u; // matches active look -> paints badge
+    g_live_photo_style = 32u; // My Photo Style 2 selected -> paints badge
     ext.hooks.on_osd_paint(&osd, &info);
     assert(fb[4 * 32 + 4] == 2u);
 

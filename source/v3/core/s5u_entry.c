@@ -61,9 +61,17 @@ struct s5u_rt_state {
     char     last_clip_path[64]; /* prevents clobbering prior clip .gcsv if new .MOV lags */
 };
 
+#ifdef S5U_V35
+#define S5U_V35_TYPES
+#include "v35_runtime.h"
+#endif
+
 struct s5u_host_bundle {
     s5p_host_t          host;
     struct s5u_rt_state rt;
+#ifdef S5U_V35
+    S5uV35Runtime       v35;
+#endif
 };
 
 union s5u_host_region {
@@ -95,6 +103,9 @@ _Static_assert(offsetof(struct s5u_mutable_region, plugin_host.b.host.plugins) =
 _Static_assert(sizeof(s5p_loaded_plugin_t) == 52, "diagnostics plugin stride");
 _Static_assert(offsetof(struct s5u_mutable_region, plugin_host.b.rt) == 0x314, "diagnostics runtime");
 _Static_assert(sizeof(struct s5u_host_bundle) <= 768u, "s5p_host_t + rt must fit in 768 B ARM32 host region");
+#ifdef S5U_V35
+_Static_assert(offsetof(struct s5u_host_bundle, v35) == 656u, "v35 runtime offset");
+#endif
 _Static_assert(offsetof(struct s5u_mutable_region, cfg_scratch) == S5U_OFF_CFG_SCRATCH, "cfg scratch offset");
 _Static_assert(offsetof(struct s5u_mutable_region, stack_canary) == S5U_OFF_STACK, "stack offset");
 _Static_assert(sizeof(struct s5u_mutable_region) == S5U_MUTABLE_SIZE, "mutable region must be 4 KiB");
@@ -2225,6 +2236,245 @@ static S5U_CODE void s5u_start_worker_task(struct s5u_mutable_region *mem)
     mem->mailbox.v3.reserved[0] = (uint32_t)tid;
 }
 
+#ifdef S5U_V35
+#define S5U_V35_IMPL
+#include "v35_runtime.h"
+
+/* --- v3.5 real camera integration: SD asset enumeration, drop-in discovery, ISP_BACK LUT hooks --- */
+
+static S5U_CODE uint8_t cam_v35_upper(uint8_t c)
+{
+    return (uint8_t)((c >= 'a' && c <= 'z') ? (c - 32u) : c);
+}
+
+static S5U_CODE uint32_t cam_v35_valid_len(const char *s, uint32_t max_len, int allow_dot)
+{
+    if (!s || !s[0] || s[0] == '.') return 0u;
+    uint32_t n = 0u;
+    for (; s[n]; ++n) {
+        if (n >= max_len) return 0u;
+        uint8_t c = (uint8_t)s[n], u = cam_v35_upper(c);
+        if (!((u >= 'A' && u <= 'Z') || (c >= '0' && c <= '9') ||
+              c == '_' || c == '-' || (allow_dot && c == '.')) ||
+            (c == '.' && n > 0u && s[n - 1u] == '.')) return 0u;
+    }
+    return n;
+}
+
+static S5U_CODE __attribute__((noinline)) uint32_t cam_v35_append(
+    char *out, uint32_t p, uint32_t cap, const char *s)
+{
+    for (; s && *s && p + 1u < cap; ++s) out[p++] = *s;
+    out[p] = '\0';
+    return p;
+}
+
+static S5U_CODE __attribute__((noinline)) void cam_v35_s5plug_path(
+    char *out, uint32_t cap, char drive, const char *a, const char *b)
+{
+    uint32_t p = cam_v35_append(out, 0u, cap, "A:\\S5PLUG\\");
+    out[0] = drive;
+    p = cam_v35_append(out, p, cap, a);
+    if (b) {
+        p = cam_v35_append(out, p, cap, "\\");
+        (void)cam_v35_append(out, p, cap, b);
+    }
+}
+
+static S5U_CODE __attribute__((noinline)) const char *cam_v35_file_base(
+    const uint8_t *raw128, uint32_t *out_len)
+{
+    if ((cam_rd32(raw128 + 0x58u) & 0x10u) != 0u) return NULL;
+    const char *src = (const char *)(raw128 + 0x0Du), *base = src;
+    for (uint32_t i = 0u; i < 63u && src[i]; ++i)
+        if (src[i] == '\\' || src[i] == '/') base = src + i + 1u;
+    if (!base[0]) base = (const char *)raw128;
+    uint32_t len = cam_v35_valid_len(base, 31u, 1);
+    if (!len) return NULL;
+    if (out_len) *out_len = len;
+    return base;
+}
+
+static S5U_CODE void cam_v35_run_find(const char *pat, void *cb, void *ctx)
+{
+    uint32_t drv = 0u, hnd = 0u, found = 0u, extra = 0u;
+    const char *rel = NULL;
+    uint16_t flag = 0u;
+    if (FW29_FS_PARSE_PATH(pat, &drv, &rel, &flag) != 0u || drv == 0u) return;
+    fw29_find_spec_t spec;
+    spec.pattern = rel; spec.flags = 3u; spec.max_count = 0u;
+    spec.reserved = 0u; spec.cb = cb; spec.cb_ctx = ctx;
+    (void)FW29_FS_FIND_FIRST(drv, &spec, &hnd, NULL, &found, NULL, &extra);
+    if (hnd != 0u) (void)FW29_FS_FIND_CLOSE(hnd, extra);
+}
+
+struct cam_v35_asset_scan {
+    uint32_t target, count, cap;
+    char *dst;
+    int status;
+};
+
+static S5U_CODE int cam_v35_asset_find_cb(const uint8_t *raw128, const uintptr_t *info)
+{
+    if (!raw128 || !info || !info[1]) return 0;
+    struct cam_v35_asset_scan *sc = (struct cam_v35_asset_scan *)(uintptr_t)info[1];
+    if (sc->status != 0) return 0;
+    uint32_t len = 0u;
+    const char *base = cam_v35_file_base(raw128, &len);
+    if (!base) return 1;
+    if (sc->count++ == sc->target) {
+        if (len + 1u > sc->cap) sc->status = -1;
+        else { cam_copy_str(sc->dst, sc->cap, base); sc->status = 1; }
+        return 0;
+    }
+    return 1;
+}
+
+static S5U_CODE int cam_v35_asset_name(const char *folder, unsigned index, char *dst, unsigned cap)
+{
+    struct s5u_mutable_region *mem =
+        (struct s5u_mutable_region *)(uintptr_t)S5U_MUTABLE_CACHED;
+    if (!mem->plugin_host.b.v35.in_init || !dst || cap < 2u ||
+        !cam_v35_valid_len(folder, 16u, 0)) return -1;
+    char drive = (char)mem->plugin_host.b.host.api.slot_drive;
+    if (drive != 'A' && drive != 'B') return -1;
+    char pat[40];
+    cam_v35_s5plug_path(pat, sizeof(pat), drive, folder, "*");
+    struct cam_v35_asset_scan sc;
+    sc.target = index; sc.count = 0u; sc.cap = cap; sc.dst = dst; sc.status = 0;
+    cam_v35_run_find(pat, (void *)(uintptr_t)&cam_v35_asset_find_cb, &sc);
+    return sc.status;
+}
+
+static S5U_CODE const uint8_t *cam_v35_asset_read(const char *folder, unsigned index, unsigned exact_size)
+{
+    struct s5u_mutable_region *mem =
+        (struct s5u_mutable_region *)(uintptr_t)S5U_MUTABLE_CACHED;
+    uint32_t max_buf = S5U_SD_SCRATCH_CAP - S5U_STAGE2_CFG_BUF_CAP - 512u;
+    if (!mem->plugin_host.b.v35.in_init || exact_size == 0u || exact_size > max_buf) return NULL;
+    char fname[32], path[64];
+    if (cam_v35_asset_name(folder, index, fname, sizeof(fname)) != 1) return NULL;
+    cam_v35_s5plug_path(path, sizeof(path), (char)mem->plugin_host.b.host.api.slot_drive, folder, fname);
+    uint8_t *dst = (uint8_t *)(uintptr_t)(S5U_SD_SCRATCH_ADDR | 0x80000000u);
+    uint32_t got = 0u;
+    return (cam_cfs_read_file(path, dst, exact_size, &got, NULL) == S5P_OK && got == exact_size) ? dst : NULL;
+}
+
+/* Drop-in S5PLUG\*.S5P discovery when LIST.TXT is absent (empty/oversized LIST.TXT still opts out). */
+struct cam_v35_dir_list {
+    char names[S5P_MAX_PLUGINS][32];
+    uint8_t count, overflow, has_list;
+};
+
+static S5U_CODE int cam_v35_ci_cmp(const char *a, const char *b)
+{
+    for (uint32_t i = 0u; i < 32u; ++i) {
+        uint8_t ca = cam_v35_upper((uint8_t)a[i]), cb = cam_v35_upper((uint8_t)b[i]);
+        if (ca != cb || !ca) return (int)ca - (int)cb;
+    }
+    return 0;
+}
+
+static S5U_CODE int cam_v35_dir_find_cb(const uint8_t *raw128, const uintptr_t *info)
+{
+    if (!raw128 || !info || !info[1]) return 0;
+    struct cam_v35_dir_list *dl = (struct cam_v35_dir_list *)(uintptr_t)info[1];
+    uint32_t len = 0u;
+    const char *base = cam_v35_file_base(raw128, &len);
+    if (!base) return 1;
+    if (cam_v35_ci_cmp(base, "LIST.TXT") == 0) { dl->has_list = 1u; return 0; }
+    if (len < 5u || cam_v35_ci_cmp(base + len - 4u, ".S5P") != 0) return 1;
+    for (uint8_t i = 0u; i < dl->count; ++i)
+        if (cam_v35_ci_cmp(dl->names[i], base) == 0) { dl->overflow = 1u; return 0; }
+    if (dl->count >= S5P_MAX_PLUGINS) { dl->overflow = 1u; return 0; }
+    cam_copy_str(dl->names[dl->count++], 32u, base);
+    return 1;
+}
+
+S5U_CODE int s5u_v35_probe_dir_manifest(
+    char drive, uint8_t *list_buf, uint32_t list_cap, uint32_t *out_len, const s5p_platform_t *plat)
+{
+    if (!plat || plat->read_file != cam_cfs_read_file || !list_buf || !out_len) return 0;
+    struct s5u_mutable_region *mem =
+        (struct s5u_mutable_region *)(uintptr_t)S5U_MUTABLE_CACHED;
+    struct cam_v35_dir_list *dl = (struct cam_v35_dir_list *)(void *)mem->cfg_scratch.buf;
+    _Static_assert(sizeof(*dl) <= sizeof(mem->cfg_scratch.buf), "dir_list fits cfg_scratch");
+    dl->count = 0u; dl->overflow = 0u; dl->has_list = 0u;
+
+    char pat[20];
+    cam_v35_s5plug_path(pat, sizeof(pat), drive, "*", NULL);
+    cam_v35_run_find(pat, (void *)(uintptr_t)&cam_v35_dir_find_cb, dl);
+    if (dl->has_list || dl->overflow) { *out_len = 0u; return 1; }
+    if (dl->count == 0u) return 0;
+
+    uint8_t ord[S5P_MAX_PLUGINS];
+    for (uint8_t i = 0u; i < dl->count; ++i) {
+        uint8_t j = i;
+        while (j > 0u && cam_v35_ci_cmp(dl->names[ord[j - 1u]], dl->names[i]) > 0) {
+            ord[j] = ord[j - 1u];
+            j--;
+        }
+        ord[j] = i;
+    }
+    uint32_t pos = 0u;
+    for (uint8_t i = 0u; i < dl->count; ++i) {
+        pos = cam_v35_append((char *)list_buf, pos, list_cap, dl->names[ord[i]]);
+        pos = cam_v35_append((char *)list_buf, pos, list_cap, "\n");
+    }
+    *out_len = pos;
+    return pos > 0u;
+}
+
+/* FW 2.9 ISP_BACK 3D LUT builder post-hook (verified against DC-S5 FW 2.9). */
+typedef void (*fw29_lut_stage_fn)(const uint8_t *settings, void *out);
+#define FW29_LUT_STAGE_ORIGINAL ((fw29_lut_stage_fn)(uintptr_t)0x065251C1u)
+#define FW29_LUT_PHOTO_SITE     0x06753920u
+#define FW29_LUT_PHOTO_STOCK    0xFC4EF5D1u /* BL 0x065251C0 */
+#define FW29_LUT_PHOTO_PATCH    0xDC46F189u /* BL 0x070DD1B0 */
+#define FW29_LUT_PHOTO_CAVE     0x070DD1B0u
+#define FW29_LUT_VIEW_SITE      0x0651E8DAu
+#define FW29_LUT_VIEW_STOCK     0xFC71F006u /* BL 0x065251C0 */
+#define FW29_LUT_VIEW_PATCH     0xDC6DF3BEu /* BL 0x070DD1B8 */
+#define FW29_LUT_VIEW_CAVE      0x070DD1B8u
+
+extern void cam_v35_lut_photo_hook_asm(void) __attribute__((visibility("hidden")));
+extern void cam_v35_lut_view_hook_asm(void) __attribute__((visibility("hidden")));
+
+S5U_CODE void cam_v35_lut_stage_hook(const uint8_t *settings, void *out, uint32_t which)
+{
+    if (!settings || !out || which > 1u) return;
+    FW29_LUT_STAGE_ORIGINAL(settings, out);
+    struct s5u_mutable_region *mem =
+        (struct s5u_mutable_region *)(uintptr_t)S5U_MUTABLE_CACHED;
+    if (!mem->plugin_host.b.v35.colour_owner) return;
+
+    S5ColourSnapshot snap;
+    for (uint32_t i = 0u; i < (uint32_t)sizeof(snap); ++i) ((uint8_t *)&snap)[i] = 0u;
+    uint8_t sel = *(const volatile uint8_t *)(uintptr_t)FW29_FILM_MODE_ADDR;
+    snap.selected = sel;
+    snap.base = *(const volatile uint8_t *)(uintptr_t)0x08CC1864u;
+    snap.settings[8] = settings[8];
+    snap.settings[40] = settings[40];
+    snap.path = (uint8_t)which;
+    snap.grade_active = (uint8_t)(cam_v12_find_cinelook(sel) != NULL);
+    (void)s5u_v35_dispatch_colour(&mem->plugin_host.b.host, &snap, (S5ColourStage *)out);
+}
+
+static S5U_CODE void cam_v35_install_lut_hooks(void)
+{
+    if (*(const volatile uint32_t *)(uintptr_t)0x065251C0u != 0x41F0E92Du) return;
+    uint32_t p_tgt = (uint32_t)(uintptr_t)&cam_v35_lut_photo_hook_asm | 1u;
+    uint32_t v_tgt = (uint32_t)(uintptr_t)&cam_v35_lut_view_hook_asm | 1u;
+    for (int chk = 1; chk >= 0; --chk) {
+        if (cam_v12_install_one_hook(chk, FW29_LUT_PHOTO_SITE, FW29_LUT_PHOTO_STOCK,
+                                     FW29_LUT_PHOTO_PATCH, FW29_LUT_PHOTO_CAVE, p_tgt) != 0 ||
+            cam_v12_install_one_hook(chk, FW29_LUT_VIEW_SITE, FW29_LUT_VIEW_STOCK,
+                                     FW29_LUT_VIEW_PATCH, FW29_LUT_VIEW_CAVE, v_tgt) != 0)
+            return;
+    }
+}
+#endif
+
 S5U_CODE uint32_t s5u_entry(uint32_t loaded_slot)
 {
     struct s5u_mutable_region *mem =
@@ -2308,6 +2558,9 @@ S5U_CODE uint32_t s5u_entry(uint32_t loaded_slot)
 
     /* Pass uncached alias (0x87F00000) for SD DMA scratch so FW29_SD_READ bytes
      * are immediately visible to s5p_host_load_image without stale D-cache lines. */
+#ifdef S5U_V35
+    s5u_v35_setup(&mem->plugin_host.b.host, cam_v35_asset_name, cam_v35_asset_read, 1u);
+#endif
     uint32_t rc = s5u_boot_plugin_host(
         mem,
         loaded_slot,
@@ -2337,6 +2590,11 @@ S5U_CODE uint32_t s5u_entry(uint32_t loaded_slot)
     if ((mem->plugin_host.b.host.claimed_caps & S5P_CAP_SHUTTER_TG) != 0u) {
         (void)cam_v11_install_shs1_hook();
     }
+#ifdef S5U_V35
+    if (mem->plugin_host.b.v35.colour_owner != NULL) {
+        cam_v35_install_lut_hooks();
+    }
+#endif
     // Look installation is checked by the setter. A second unconditional
     // pass here could modify stock slots or hide a failed initialization.
 #endif

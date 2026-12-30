@@ -103,7 +103,7 @@ footer b{color:var(--lit);font-weight:normal}
  .visual,.plot{height:23vh}.row{height:3vh;min-height:24px}.inline{min-height:31px}
  .wheel{width:12.5vh}footer{padding:8px 0}details,.split>div+div{margin-top:5px}
 }
-/* VT323, embedded for offline use.
+/* VT323, bundled for offline use.
 Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

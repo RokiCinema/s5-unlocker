@@ -23,7 +23,6 @@ __pycache__/
 keys/
 *.area14
 !tools/fixtures/area14/*.area14
-labs/limat/limat
 *.MOV
 *.MP4
 # Keep raw research inputs and local packaging files out of commits

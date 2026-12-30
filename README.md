@@ -86,8 +86,8 @@ Matching S5 footage to a Blackmagic Cinema Camera 6K? See John Druzbik’s [free
 ## For developers
 
 - **Web tools:** [docs/index.html](docs/index.html) (installer) and [docs/area14/](docs/area14/) (AREA 14) are plain static files with zero build step.
-- **Camera plugins & SDK:** Build `.S5P` plugins on macOS, Linux, or Windows using the [3.1 Camera SDK](sdk/SDK_3_1.md), or publish independent plugins in the [community directory](community/).
-- **Research & contributing:** Explore the [v3.5 SDK preview](labs/sdk/), and read [CONTRIBUTING.md](CONTRIBUTING.md) to run the offline verification suite. *(Historical LIMAT and `cinename` studies are preserved under tag [`v3.1.1-labs-archive`](https://github.com/rileydeacon/s5-unlocker/tree/v3.1.1-labs-archive/labs).)*
+- **Camera plugins & SDK:** Build `.S5P` plugins on macOS, Linux, or Windows using the [3.1 SDK](sdk/SDK_3_1.md) or [3.5 SDK](sdk/SDK_3_5.md), or publish independent plugins in the [community directory](community/).
+- **Contributing & tests:** Read [CONTRIBUTING.md](CONTRIBUTING.md) to run the offline verification suite (`python3 -B verify.py`). *(Historical LIMAT and `cinename` studies are preserved under tag [`v3.1.1-labs-archive`](https://github.com/rileydeacon/s5-unlocker/tree/v3.1.1-labs-archive/labs).)*
 
 ## Credits
 

@@ -8,8 +8,8 @@ Start with a clean checkout and no camera connected. The [web installer](docs/in
 | --- | --- | --- |
 | Web installer & Diagnostics | [docs/index.html](docs/index.html), [source/installer/](source/installer/) | `python3 -B verify.py` |
 | AREA 14 colour editor | [docs/area14/](docs/area14/) | `python3 -B verify.py` |
-| 3.1.1 camera core & plugins | [sdk/](sdk/SDK_3_1.md), [source/](source/) | `python3 -B source/build.py` |
-| v3.5 SDK preview | [labs/sdk/](labs/sdk/) | `python3 -B verify.py`, then `python3 -B verify.py --arm` |
+| 3.1.1 camera core & plugins | [sdk/SDK_3_1.md](sdk/SDK_3_1.md), [source/](source/) | `python3 -B source/build.py` |
+| v3.5 SDK, core & replay | [sdk/SDK_3_5.md](sdk/SDK_3_5.md), [labs/sdk/](labs/sdk/) | `python3 -B source/build.py --v35`, `python3 -B verify.py --arm` |
 | Release archives | [tools/rebuild_downloads.py](tools/rebuild_downloads.py) | `python3 -B tools/rebuild_downloads.py` |
 
 ## Build a plugin independently
@@ -20,7 +20,7 @@ Build any `.S5P` plugin on macOS (Xcode CLT), Linux, or Windows (`arm-none-eabi-
 python3 -B sdk/pack_s5p.py source/v3/plugins/synchro.c --name synchro --flags 0x11 --out .build/SYNCHRO.S5P
 ```
 
-Read [sdk/s5p_abi.h](sdk/s5p_abi.h) before choosing capability flags (`sdk/` is the single canonical location for `s5p_abi.h`, `colour.h`, and `pack_s5p.py`). Ship independent plugins from your own repository with compatibility, conflicts, removal, and support instructions; listing in [community/](community/) is optional.
+Read [sdk/s5p_abi.h](sdk/s5p_abi.h) and [sdk/SDK_3_5.md](sdk/SDK_3_5.md) before choosing capability flags (`sdk/` is the single canonical location for `s5p_abi.h`, `colour.h`, `v35_services.h`, `colour_port.h`, and `pack_s5p.py`). Ship independent plugins from your own repository with compatibility, conflicts, removal, and support instructions; listing in [community/](community/) is optional.
 
 ## Improve the shared project
 

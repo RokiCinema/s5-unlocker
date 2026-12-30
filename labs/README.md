@@ -5,16 +5,17 @@ Experiments live here so contributors can test ideas, improve tools, or publish 
 | Project | Start here | Evidence |
 | --- | --- | --- |
 | [v3.5 SDK preview](sdk/) | Dynamic `arena_alloc` + multi-slot LUT plugin on unified ABI v1 | Portable C11 host tests and ARM emulation |
-| [Plugin examples](plugins/) | Temperature display and clip-name prefix prototypes | Offline builds |
-| [LIMAT](limat/) | Explore the 12 colour-matrix coefficients and bench logs | Traced layout and recorded playback observation |
+| [Plugin examples](plugins/) | Temperature display example | Offline builds |
+
+*(Historical LIMAT colour-matrix research and `cinename` parser notes are archived at tag [`v3.1.1`](https://github.com/rileydeacon/s5-unlocker/tree/v3.1.1/labs).)*
 
 ## Run the checks
 
-From the repository root, run `python3 -B verify.py` with Python 3.9+, Node 24 (or macOS JavaScriptCore), and a C11 compiler (`cc` on macOS/Linux, `clang` on Windows; override via `CC`). This verifies release checksums, `.VLT` LUT generators, ARM installer stubs, Web installer + Diagnostics + AREA 14 engine and live-session tests (including 28 Rust-verified golden vectors and both 3.1.0 `.area14` regression fixtures), ELF32 parser tests, and portable `labs/sdk` and `labs/limat` checks.
+From the repository root, run `python3 -B verify.py` with Python 3.9+, Node 24 (or macOS JavaScriptCore), and a C11 compiler (`cc` on macOS/Linux, `clang` on Windows; override via `CC`). This verifies release checksums, `.VLT` LUT generators, ARM installer stubs, Web installer + Diagnostics + AREA 14 engine and live-session tests (including 28 Rust-verified golden vectors and both 3.1.0 `.area14` regression fixtures), ELF32 parser tests, and portable `labs/sdk` checks.
 
 | Extra option | Additional checks | Requirements |
 | --- | --- | --- |
-| `--mac` | Rebuild all 3.1.1 camera binaries and archives, compile plugin examples, and run LIMAT C/ASan/UBSan tests | macOS with Xcode Command Line Tools |
+| `--mac` | Rebuild all 3.1.1 camera binaries and archives and compile plugin examples | macOS with Xcode Command Line Tools |
 | `--arm` | Experimental v3.5 SDK ARM replay | macOS, Xcode CLT, and `unicorn==2.1.4` |
 
 These checks use synthetic inputs or repository fixtures. No camera, mounted card, firmware dump, or network access is required.

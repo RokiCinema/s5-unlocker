@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 from io import BytesIO
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -38,19 +37,17 @@ def portable():
                 raise ValueError(f'{name} contents differ from the source tree')
     print('PASS original 3.1.1 pack and all offline and source archive members', flush=True)
 
-    # Ensure single canonical SDK headers (no stale duplicates in source/v3/plugins or labs/plugins/cinename)
+    # Ensure single canonical SDK headers (no stale duplicates)
     for rel in ('source/v3/plugins/s5p_abi.h', 'source/v3/plugins/pack_s5p.py', 'source/v3/plugins/colour.h',
-                'labs/plugins/cinename/s5p_abi.h'):
+                'source/v3/plugins/paired.h', 'labs/plugins/cinename/s5p_abi.h'):
         if (ROOT / rel).exists():
-            raise ValueError(f'Unexpected duplicate {rel}; canonical copy is in sdk/')
+            raise ValueError(f'Unexpected duplicate {rel}')
 
     run(*PY, 'tools/gen_falsecolor_vlts.py', '--verify')
     run(*PY, 'source/installer/stubs.py', '--verify')
     run(*PY, 'tools/test_web_installer.py')
     run(*PY, 'tools/test_area14.py')
     run(*PY, 'labs/check.py')
-    subprocess.run([*PY, 'labs/limat/check.py'], cwd=ROOT, check=True,
-                   env={k: v for k, v in os.environ.items() if k != 'LIMAT_EVIDENCE'})
 
 
 def camera_build():
@@ -73,19 +70,14 @@ def camera_build():
             '--flags', '1', '--out', str(Path(tmp) / 'temp.S5P'))
 
 
-def labs():
-    run('sh', 'build.sh', 'test', cwd=ROOT / 'labs/limat')
-
-
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mac', action='store_true', help='also rebuild 3.1.1 camera binaries and run LIMAT C tests')
+    parser.add_argument('--mac', action='store_true', help='also rebuild 3.1.1 camera binaries and examples')
     parser.add_argument('--arm', action='store_true', help='optional macOS SDK replay with Unicorn')
     args = parser.parse_args()
     portable()
     if args.mac:
         camera_build()
-        labs()
     if args.arm:
         run(*PY, 'labs/sdk/replay.py')
     print('PASS requested checks')

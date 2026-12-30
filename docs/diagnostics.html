@@ -743,7 +743,6 @@ const DiagnosticReport = (() => {
 
   return { redactText, redactValue, fileStem };
 })();
-if (typeof module !== 'undefined') module.exports = DiagnosticReport;
 
 // Decoded synthetic evidence only. Card files never establish runtime activity.
 'use strict';
@@ -991,7 +990,6 @@ const DiagnosticScan = (() => {
 
   return {groups,focus,scan,describe,evaluateBlocks};
 })();
-if(typeof module!=='undefined')module.exports=DiagnosticScan;
 
 // WebUSB has no cancellation primitive for open, claim or cleanup.
 // Quarantine a timed-out handle until the underlying call finishes.
@@ -1029,7 +1027,6 @@ const UsbLifecycle = (() => {
   }
   return { run };
 })();
-if (typeof module !== 'undefined') module.exports = UsbLifecycle;
 
 // Live Read-Only WebUSB Diagnostics 3.0 driver (opcode 0x9B ONLY — zero write paths).
 // Hardened with v2.6.2 WebUSB fixes (4000 ms timeout, 512 B IN reads, clearHalt, MMIO guard).

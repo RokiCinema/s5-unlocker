@@ -1,4 +1,4 @@
-#include "paired.h"
+#include "../core/paired.h"
 
 /* Hz in tenths = fps * 360000 / angle in hundredths of a degree.
  * Preserve the rational rate to the final rounding. ARM build has no

@@ -298,16 +298,14 @@ def test_web_installer_and_diagnostics_js() -> None:
     diag_html = (ROOT / "docs" / "diagnostics.html").read_text(encoding="utf-8")
 
     m_start = re.search(r"const Profiles = \(\(\) => \{", index_html)
-    m_end = re.search(r"if \(typeof module !== 'undefined'\) module\.exports = WebUsbTransport;", index_html)
+    m_end = re.search(r"// Canonical S5 Unlocker 3\.1\.1 wizard UI bindings", index_html)
     assert m_start and m_end, "Could not locate installer JS module bounds"
     installer_js = index_html[m_start.start() : m_end.start()]
-    installer_js = re.sub(r"if \(typeof module !== 'undefined'\) module\.exports = \w+;", "", installer_js)
 
     d_start = re.search(r"const DiagnosticReport = \(\(\) => \{", diag_html)
     d_end = re.search(r"const UsbLifecycle = \(\(\) => \{", diag_html)
     assert d_start and d_end, "Could not locate diagnostics JS module bounds"
     diag_js = diag_html[d_start.start() : d_end.start()]
-    diag_js = re.sub(r"if \(typeof module !== 'undefined'\) module\.exports = \w+;", "", diag_js)
 
     browser_payload = f"""
 const _assert = (cond, msg) => {{ if (!cond) throw new Error('ASSERT FAIL: ' + msg); }};

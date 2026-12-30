@@ -12,16 +12,16 @@ def list_for_boot(files, explicit=None):
     return ''.join(f+'\n' for f in entries).encode('ascii')
 
 def check(Replay,trial,stock,listing,b,looks):
-    files={**stock,'ROKI.S5P':b,'.trash.s5p':b,'._A.S5P':b,'nested/T.S5P':b}
+    files={**stock,'LOOK.S5P':b,'.trash.s5p':b,'._A.S5P':b,'nested/T.S5P':b}
     m=list_for_boot(reversed(list(files)))
     assert m==list_for_boot(files)
     r=Replay(trial,files,m,looks)
     assert r.loaded==6 and not r.bad
     r.check(32,1,looks[0][1])
-    for explicit in (listing+b'#ROKI.S5P\n',b''):
+    for explicit in (listing+b'#LOOK.S5P\n',b''):
         r=Replay(trial,files,list_for_boot(files,explicit),looks)
         assert not r.owner and not r.bad and r.loaded==(5 if explicit else 0)
-    for extras in (['roki.s5p'],['X.S5P','Y.S5P','Z.S5P']):
+    for extras in (['look.s5p'],['X.S5P','Y.S5P','Z.S5P']):
         try:list_for_boot(list(files)+extras)
         except ValueError:pass
         else:raise AssertionError(extras)

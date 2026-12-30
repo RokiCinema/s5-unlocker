@@ -24,8 +24,13 @@ PLUGINS_DIR = HERE.parent / "plugins"
 SDK_DIR = HERE.parents[2] / "sdk"
 BUILD_V11 = HERE.parents[1] / ".build" / "v3" / "v11"
 sys.path.insert(0, str(LOADER_DIR))
+sys.path.insert(0, str(SDK_DIR))
 
+import pack_s5p
 import pack_s5u as packer
+
+_ELF_RT_C = pack_s5p._ELF_RT_C
+detect_toolchain = pack_s5p.detect_toolchain
 
 STAGE1_PART = 0x07EE7000
 STAGE1_BASE = STAGE1_PART + 0x20
@@ -56,43 +61,6 @@ ELF_COMMON_FLAGS = (
 )
 ELF_GCC_EXTRA = ("-fno-tree-loop-distribute-patterns",)
 ELF_LLVM_EXTRA = ("--target=armv7r-none-eabi", "-mstack-alignment=8")
-
-_ELF_RT_C = """#include <stddef.h>
-#include <stdint.h>
-void *memcpy(void *dst, const void *src, size_t n) {
-    uint8_t *d = (uint8_t *)dst;
-    const uint8_t *s = (const uint8_t *)src;
-    while (n--) *d++ = *s++;
-    return dst;
-}
-void *memset(void *dst, int c, size_t n) {
-    uint8_t *d = (uint8_t *)dst;
-    while (n--) *d++ = (uint8_t)c;
-    return dst;
-}
-void *memmove(void *dst, const void *src, size_t n) {
-    uint8_t *d = (uint8_t *)dst;
-    const uint8_t *s = (const uint8_t *)src;
-    if (d < s) { while (n--) *d++ = *s++; }
-    else if (d > s) { d += n; s += n; while (n--) *--d = *--s; }
-    return dst;
-}
-"""
-
-
-def detect_toolchain(requested: str = "auto") -> str:
-    if requested != "auto":
-        return requested
-    if sys.platform == "darwin" and shutil.which("xcrun"):
-        return "macos"
-    if shutil.which("arm-none-eabi-gcc") and shutil.which("arm-none-eabi-ld"):
-        return "gcc"
-    if shutil.which("clang") and shutil.which("ld.lld"):
-        return "llvm"
-    raise RuntimeError(
-        "No ARMv7-R toolchain found. Install Xcode CLT (macOS), "
-        "arm-none-eabi-gcc (GNU Arm Embedded), or clang + ld.lld (LLVM)."
-    )
 
 
 def macho_asm_to_elf(text: str) -> str:

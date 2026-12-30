@@ -10,7 +10,6 @@ Start with a clean checkout and no camera connected. The [web installer](docs/in
 | AREA 14 colour editor | [docs/area14/](docs/area14/) | `python3 -B verify.py` |
 | 3.1.1 camera core & plugins | [sdk/](sdk/SDK_3_1.md), [source/](source/) | `python3 -B source/build.py` |
 | v3.5 SDK preview | [labs/sdk/](labs/sdk/) | `python3 -B verify.py`, then `python3 -B verify.py --arm` |
-| LIMAT research | [labs/limat/](labs/limat/) | `python3 -B verify.py --mac` |
 | Release archives | [tools/rebuild_downloads.py](tools/rebuild_downloads.py) | `python3 -B tools/rebuild_downloads.py` |
 
 ## Build a plugin independently

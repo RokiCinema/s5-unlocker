@@ -35,7 +35,7 @@ INPUTS = {
                        's5u_stage1.c save_live.h stage.s stage2.s'),
     'source/v3/loader': 'pack_s5u.py',
     'source/v3/plugins': ('aria.c bayer16.c falseclr.c gyroflow.c input.h mode.h '
-                          'paired.h relative.h s5p_host.c s5p_host.h synchro.c'),
+                          'relative.h s5p_host.c s5p_host.h synchro.c'),
     'tools': 'gen_falsecolor_vlts.py',
 }
 WEB = (
@@ -45,6 +45,7 @@ WEB = (
     'area14/engine.js',
     'area14/index.html',
     'area14/theme.css',
+    'area14/vt323.ttf',
     'diagnostics.html',
     'downloads/index.html',
     'index.html',

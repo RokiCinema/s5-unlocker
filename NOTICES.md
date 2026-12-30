@@ -1,6 +1,6 @@
 # Source and credits
 
-The repository [MIT license](LICENSE) covers project-authored source, including Web AREA 14 and Labs. Separately licensed material retains its own terms.
+The repository [MIT license](LICENSE) covers project-authored source, including AREA 14 and Labs. Separately licensed material retains its own terms.
 
 - VT323 by The VT323 Project Authors is embedded under the SIL Open Font License 1.1. The copyright and license text are included in [the AREA 14 stylesheet](docs/area14/theme.css).
 - Unicorn is an optional external tool for ARM emulation checks (`verify.py --arm`).

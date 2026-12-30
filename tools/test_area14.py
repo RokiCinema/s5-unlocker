@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline unit tests for Web AREA 14 (docs/area14/): golden vectors, 3.1.0 fixtures, and codec."""
+"""Offline unit tests for AREA 14 (docs/area14/): golden vectors, 3.1.0 fixtures, and codec."""
 from __future__ import annotations
 
 import hashlib
@@ -45,7 +45,7 @@ def test_static_integrity() -> None:
     assert "BULK_IN_PKT=512" in app and "addEventListener?.('disconnect'" in app
     assert "body.desktop-app" not in css and "overflow: hidden" not in css
     assert "@media (max-width: 960px)" in css and "@media (pointer: coarse)" in css
-    print("PASS Web AREA 14 static HTML/CSS/JS integrity")
+    print("PASS AREA 14 static HTML/CSS/JS integrity")
 
 
 def test_engine_golden_and_fixtures() -> None:
@@ -53,7 +53,7 @@ def test_engine_golden_and_fixtures() -> None:
     if engine is None:
         if os.environ.get("CI"):
             raise SystemExit("FAIL: no JavaScript engine (node or jsc) available in CI")
-        print("SKIP Web AREA 14 JS tests (neither node nor jsc available)")
+        print("SKIP AREA 14 JS tests (neither node nor jsc available)")
         return
     kind, cmd = engine
 
@@ -134,7 +134,7 @@ Promise.all([...roundTrips, ...legacyChecks]).then(() => {{
             )
             r = subprocess.run([*cmd, str(script)], capture_output=True, text=True, check=False)
         if r.returncode != 0:
-            raise SystemExit(f"Web AREA 14 JS tests failed ({kind}):\n{r.stdout}\n{r.stderr}")
+            raise SystemExit(f"AREA 14 JS tests failed ({kind}):\n{r.stdout}\n{r.stderr}")
 
     actual_hexes = json.loads(r.stdout.strip())
     assert len(actual_hexes) == len(vectors)
@@ -142,18 +142,18 @@ Promise.all([...roundTrips, ...legacyChecks]).then(() => {{
         digest = hashlib.sha256(bytes.fromhex(hx)).hexdigest()
         assert digest == v["sha256"], f"Golden vector #{i} (style {v['style']}) SHA-256 mismatch!"
     print(
-        f"PASS Web AREA 14 engine ({kind}): {len(vectors)} Rust-verified golden vectors, "
+        f"PASS AREA 14 engine ({kind}): {len(vectors)} Rust-verified golden vectors, "
         f"19-style BSV2 round-trips, and 2x 3.1.0 .area14 fixtures"
     )
 
 
 def test_app_live_session() -> None:
-    """Application-level regression test for Web AREA 14 live preview, compare, reset, and file validation."""
+    """Application-level regression test for AREA 14 live preview, compare, reset, and file validation."""
     engine = find_js_engine()
     if engine is None:
         if os.environ.get("CI"):
             raise SystemExit("FAIL: no JavaScript engine (node or jsc) available in CI")
-        print("SKIP Web AREA 14 app session test (neither node nor jsc available)")
+        print("SKIP AREA 14 app session test (neither node nor jsc available)")
         return
     kind, cmd = engine
 
@@ -375,7 +375,7 @@ let testDone = false, testErr = null;
             script = Path(td) / "app_test.cjs"
             script.write_text(
                 js_harness
-                + "\nsetTimeout(() => { if (testErr) { console.error(testErr); process.exit(1); } if (!testDone) { console.error('Timed out'); process.exit(1); } console.log('PASS Web AREA 14 app live-preview session (node)'); }, 50);\n",
+                + "\nsetTimeout(() => { if (testErr) { console.error(testErr); process.exit(1); } if (!testDone) { console.error('Timed out'); process.exit(1); } console.log('PASS AREA 14 app live-preview session (node)'); }, 50);\n",
                 encoding="utf-8",
             )
             r = subprocess.run([*cmd, str(script)], capture_output=True, text=True, check=False)
@@ -383,12 +383,12 @@ let testDone = false, testErr = null;
             script = Path(td) / "app_test.js"
             script.write_text(
                 js_harness
-                + "\ndrainMicrotasks();\nif (testErr) throw Error(testErr);\nif (!testDone) throw Error('Session test did not settle');\nprint('PASS Web AREA 14 app live-preview session (jsc)');\n",
+                + "\ndrainMicrotasks();\nif (testErr) throw Error(testErr);\nif (!testDone) throw Error('Session test did not settle');\nprint('PASS AREA 14 app live-preview session (jsc)');\n",
                 encoding="utf-8",
             )
             r = subprocess.run([*cmd, str(script)], capture_output=True, text=True, check=False)
         if r.returncode != 0:
-            raise SystemExit(f"Web AREA 14 app session test failed ({kind}):\n{r.stdout}\n{r.stderr}")
+            raise SystemExit(f"AREA 14 app session test failed ({kind}):\n{r.stdout}\n{r.stderr}")
         print(r.stdout.strip())
 
 

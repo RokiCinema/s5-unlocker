@@ -10,7 +10,7 @@ Experiments live here so contributors can test ideas, improve tools, or publish 
 
 ## Run the checks
 
-From the repository root, run `python3 -B verify.py` with Python 3.9+, Node 24 (or macOS JavaScriptCore), and a C11 compiler (`cc` on macOS/Linux, `clang` on Windows; override via `CC`). This verifies release checksums, `.VLT` LUT generators, ARM installer stubs, Web installer + Diagnostics + Web AREA 14 engine and live-session tests (including 28 Rust-verified golden vectors and both 3.1.0 `.area14` regression fixtures), ELF32 parser tests, and portable `labs/sdk` and `labs/limat` checks.
+From the repository root, run `python3 -B verify.py` with Python 3.9+, Node 24 (or macOS JavaScriptCore), and a C11 compiler (`cc` on macOS/Linux, `clang` on Windows; override via `CC`). This verifies release checksums, `.VLT` LUT generators, ARM installer stubs, Web installer + Diagnostics + AREA 14 engine and live-session tests (including 28 Rust-verified golden vectors and both 3.1.0 `.area14` regression fixtures), ELF32 parser tests, and portable `labs/sdk` and `labs/limat` checks.
 
 | Extra option | Additional checks | Requirements |
 | --- | --- | --- |

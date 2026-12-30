@@ -110,7 +110,7 @@ def package_downloads(camera_pack):
 
     offline_files = {**web, PACK: results[PACK]}
     _verify_offline_relative_links(offline_files)
-    # Offline installer ZIP bundles the web app, Web AREA 14, Diagnostics, and S5-Plugin-Pack.zip
+    # Offline installer ZIP bundles the web app, AREA 14, Diagnostics, and S5-Plugin-Pack.zip
     # (camera source stays in its own standalone developer download).
     results[OFFLINE] = archive(offline_files)
     return results

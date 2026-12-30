@@ -11,7 +11,7 @@ S5 Unlocker interacts directly with Panasonic Lumix DC-S5 and DC-S5D cameras ove
 
 ## Reporting a vulnerability or brick-risk bug
 
-If you discover a flash-safety bug, unguarded firmware write, recovery failure, or security vulnerability in the web installer, Web AREA 14, or `S5U.BIN`/`S5UCORE.BIN`:
+If you discover a flash-safety bug, unguarded firmware write, recovery failure, or security vulnerability in the web installer, AREA 14, or `S5U.BIN`/`S5UCORE.BIN`:
 
 1. **Do not** publish weaponized payloads or unverified flash-write workarounds in public issues.
 2. Use GitHub's **Private Vulnerability Reporting** ("Report a vulnerability" under the Security tab) if enabled on the repository.

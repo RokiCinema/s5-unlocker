@@ -1,13 +1,13 @@
 # Contributing & Maintaining S5 Unlocker
 
-Start with a clean checkout and no camera connected. The [web installer](docs/index.html) and [Web AREA 14](docs/area14/index.html) are plain static sites under `docs/` — no JS bundler, no Rust toolchain, and no private account are needed to edit or test them.
+Start with a clean checkout and no camera connected. The [web installer](docs/index.html) and [AREA 14](docs/area14/index.html) are plain static sites under `docs/` — no JS bundler, no Rust toolchain, and no private account are needed to edit or test them.
 
 ## Repository map
 
 | Area | Path | Check from repository root |
 | --- | --- | --- |
 | Web installer & Diagnostics | [docs/index.html](docs/index.html), [source/installer/](source/installer/) | `python3 -B verify.py` |
-| Web AREA 14 colour editor | [docs/area14/](docs/area14/) | `python3 -B verify.py` |
+| AREA 14 colour editor | [docs/area14/](docs/area14/) | `python3 -B verify.py` |
 | 3.1.1 camera core & plugins | [sdk/](sdk/SDK_3_1.md), [source/](source/) | `python3 -B source/build.py` |
 | v3.5 SDK preview | [labs/sdk/](labs/sdk/) | `python3 -B verify.py`, then `python3 -B verify.py --arm` |
 | LIMAT research | [labs/limat/](labs/limat/) | `python3 -B verify.py --mac` |
@@ -34,7 +34,7 @@ Read [sdk/s5p_abi.h](sdk/s5p_abi.h) before choosing capability flags (`sdk/` is 
 
 Hosted CI runs portable checks, archive integrity verification, and GCC/LLVM ELF builds on Ubuntu on every push and pull request; the macOS build and ARM replay job is manual (`workflow_dispatch`). Exact byte-for-byte reproduction of the shipped 3.1.1 macOS binaries and ZIPs depends on the local Xcode and Python/zlib versions; different compiler versions can change output bytes without changing behaviour.
 
-- `tools/rebuild_downloads.py` builds `S5U.BIN`, `S5UCORE.BIN`, and the 5 stock `.S5P` plugins from source, generates `VLOG_FC.VLT` and `ARIA_FC.VLT` via [tools/gen_falsecolor_vlts.py](tools/gen_falsecolor_vlts.py), packages camera source separately, and builds the offline site archive (`docs/S5-Unlocker-3.1.1.zip` includes the installer, Web AREA 14, Diagnostics, and `S5-Plugin-Pack.zip`). By default it verifies byte-for-byte identity against `docs/` and [docs/SHA256SUMS](docs/SHA256SUMS) without modifying `docs/`.
+- `tools/rebuild_downloads.py` builds `S5U.BIN`, `S5UCORE.BIN`, and the 5 stock `.S5P` plugins from source, generates `VLOG_FC.VLT` and `ARIA_FC.VLT` via [tools/gen_falsecolor_vlts.py](tools/gen_falsecolor_vlts.py), packages camera source separately, and builds the offline site archive (`docs/S5-Unlocker-3.1.1.zip` includes the installer, AREA 14, Diagnostics, and `S5-Plugin-Pack.zip`). By default it verifies byte-for-byte identity against `docs/` and [docs/SHA256SUMS](docs/SHA256SUMS) without modifying `docs/`.
 - Pass `--update-docs` only when intentionally updating release files (adding `--allow-pack-change` only when camera binaries themselves are intentionally updated and hardware-tested).
 - Before distributing a fork under your own name, review public GitHub links and the optional tip-jar link in `docs/`.
 
@@ -42,4 +42,4 @@ Hosted CI runs portable checks, archive integrity verification, and GCC/LLVM ELF
 
 Use the [issue forms](.github/ISSUE_TEMPLATE/) and redact identifying information before attaching diagnostics. For flash-safety or security issues, see [SECURITY.md](SECURITY.md).
 
-S5 Unlocker is designed to outlive any single maintainer. To co-maintain a module (web installer, Web AREA 14, camera runtime, or v3.5 SDK), reproduce its checks, review PRs, and open an issue to coordinate stewardship.
+S5 Unlocker is designed to outlive any single maintainer. To co-maintain a module (web installer, AREA 14, camera runtime, or v3.5 SDK), reproduce its checks, review PRs, and open an issue to coordinate stewardship.

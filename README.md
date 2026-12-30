@@ -1,8 +1,8 @@
 ![S5 Unlocker v3.1](s5_unlocker_v31_hero_aaf6400b.png)
 
-**[Open S5 Unlocker](https://rileydeacon.github.io/s5-unlocker/)** · **[Open Web AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/)** · [Help & FAQ](https://rileydeacon.github.io/s5-unlocker/#help) · [Leave a tip ↗](https://buy.stripe.com/5kQ7sMebI3HNfgSfFxgjC00)
+**[Open S5 Unlocker](https://rileydeacon.github.io/s5-unlocker/)** · **[Open AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/)** · [Help & FAQ](https://rileydeacon.github.io/s5-unlocker/#help) · [Leave a tip ↗](https://buy.stripe.com/5kQ7sMebI3HNfgSfFxgjC00)
 
-**S5 Unlocker** is a free, open-source browser tool for the **Panasonic Lumix DC-S5 and DC-S5D (Firmware 2.9)**. It unlocks 6K and 3K Open Gate, full-width CinemaScope, 0% noise reduction & sharpening, unlimited recording time, and an open SD plugin ecosystem — including [Web AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/), a browser-based 14-bit colour editor with live camera preview.
+**S5 Unlocker** is a free, open-source browser tool for the **Panasonic Lumix DC-S5 and DC-S5D (Firmware 2.9)**. It unlocks 6K and 3K Open Gate, full-width CinemaScope, 0% noise reduction & sharpening, unlimited recording time, and an open SD plugin ecosystem — including [AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/), a browser-based 14-bit colour editor with live camera preview.
 
 *Independent community project, not affiliated with or endorsed by Panasonic. Provided as-is under the [MIT License](LICENSE) — use at your own risk.*
 
@@ -34,7 +34,7 @@
 
 *In PAL, CinemaScope 50p uses the **4K 50p** slot and CinemaScope 25p uses the **5.9K 25p** slot.*
 
-## Camera plugins & Web AREA 14
+## Camera plugins & AREA 14
 
 Plugins run on **Always On** using the free [3.1.1 plugin pack](https://rileydeacon.github.io/s5-unlocker/downloads/S5-Plugin-Pack.zip). Follow the [SD card setup guide](https://rileydeacon.github.io/s5-unlocker/downloads/) for installation and controls.
 
@@ -46,7 +46,7 @@ Insert the plugin card before powering on. **After each cold boot or battery swa
 | **Gyroflow** | Record synchronized `.gcsv` motion logs alongside clips for stabilization in post. |
 | **ARIA Log** | Adds ARIA Log in My Photo Style 1 while keeping standard V-Log available. |
 | **False Colour** | On-LCD exposure overlay using the included `VLOG_FC.VLT` and `ARIA_FC.VLT` monitoring LUTs. |
-| **AREA 14** | 14-bit in-camera look engine paired with [Web AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/) — edit `.area14`/`.BIN` looks offline in any browser, or connect over WebUSB in Chrome/Edge (desktop or Android) for live preview and saving to SD. |
+| **AREA 14** | 14-bit in-camera look engine paired with [AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/) — edit `.area14`/`.BIN` looks offline in any browser, or connect over WebUSB in Chrome/Edge (desktop or Android) for live preview and saving to SD. |
 
 ## Upgrading
 
@@ -85,7 +85,7 @@ Matching S5 footage to a Blackmagic Cinema Camera 6K? See John Druzbik’s [free
 
 ## For developers
 
-- **Web tools:** [docs/index.html](docs/index.html) (installer) and [docs/area14/](docs/area14/) (Web AREA 14) are plain static files with zero build step.
+- **Web tools:** [docs/index.html](docs/index.html) (installer) and [docs/area14/](docs/area14/) (AREA 14) are plain static files with zero build step.
 - **Camera plugins & SDK:** Build `.S5P` plugins on macOS, Linux, or Windows using the [3.1 Camera SDK](sdk/SDK_3_1.md), or publish independent plugins in the [community directory](community/).
 - **Research & contributing:** Explore the [v3.5 SDK preview](labs/sdk/) and [LIMAT colour matrix research](labs/limat/), and read [CONTRIBUTING.md](CONTRIBUTING.md) to run the offline verification suite.
 
@@ -93,4 +93,4 @@ Matching S5 footage to a Blackmagic Cinema Camera 6K? See John Druzbik’s [free
 
 Created by [Riley Deacon](https://rileydeacon.com). Thanks to John Druzbik for 0% noise reduction & sharpening, and Shueib Dahir for PAL testing.
 
-[Open S5 Unlocker](https://rileydeacon.github.io/s5-unlocker/) · [Web AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/) · [Help & FAQ](https://rileydeacon.github.io/s5-unlocker/#help) · [Report an issue](https://github.com/rileydeacon/s5-unlocker/issues) · [Security](SECURITY.md) · [MIT License](LICENSE) · [Notices](NOTICES.md)
+[Open S5 Unlocker](https://rileydeacon.github.io/s5-unlocker/) · [AREA 14](https://rileydeacon.github.io/s5-unlocker/area14/) · [Help & FAQ](https://rileydeacon.github.io/s5-unlocker/#help) · [Report an issue](https://github.com/rileydeacon/s5-unlocker/issues) · [Security](SECURITY.md) · [MIT License](LICENSE) · [Notices](NOTICES.md)

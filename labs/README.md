@@ -7,7 +7,7 @@ Experiments live here so contributors can test ideas, improve tools, or publish 
 | [v3.5 SDK preview](sdk/) | Dynamic `arena_alloc` + multi-slot LUT plugin on unified ABI v1 | Portable C11 host tests and ARM emulation |
 | [Plugin examples](plugins/) | Temperature display example | Offline builds |
 
-*(Historical LIMAT colour-matrix research and `cinename` parser notes are archived at tag [`v3.1.1`](https://github.com/rileydeacon/s5-unlocker/tree/v3.1.1/labs).)*
+*(Historical LIMAT colour-matrix research and `cinename` parser notes are archived at tag [`v3.1.1-labs-archive`](https://github.com/rileydeacon/s5-unlocker/tree/v3.1.1-labs-archive/labs).)*
 
 ## Run the checks
 
